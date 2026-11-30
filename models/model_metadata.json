@@ -1,0 +1,58 @@
+{
+  "model_name": "Régression logistique",
+  "registered_model_name": "ShopExpress_Delay_Predictor",
+  "model_version": "1.0.0",
+  "serialization_format": "mlflow",
+  "pyfunc_predict_fn": "predict_proba",
+  "mlflow_model_path": "models/mlflow_model",
+  "joblib_fallback_path": "models/shopexpress_modele_original.joblib",
+  "features": [
+    "Warehouse_block",
+    "Mode_of_Shipment",
+    "Customer_care_calls",
+    "Customer_rating",
+    "Cost_of_the_Product",
+    "Prior_purchases",
+    "Product_importance",
+    "Gender",
+    "Discount_offered",
+    "Weight_in_gms"
+  ],
+  "target": "Reached.on.Time_Y.N",
+  "positive_class": 1,
+  "class_definition": {
+    "1": "En retard",
+    "0": "À temps"
+  },
+  "decision_threshold": 0.4344794552644667,
+  "threshold_policy": "Rappel minimal 85% atteint",
+  "minimum_recall_target": 0.85,
+  "hyperparameters": {
+    "model__C": 0.01,
+    "model__class_weight": null
+  },
+  "dataset_version": "Original.csv",
+  "random_state": 42,
+  "environment": {
+    "python": "3.13.7",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "mlflow": "3.17.2"
+  },
+  "test_metrics": {
+    "threshold_label": "Seuil retenu 0.434",
+    "accuracy": 0.6072727272727273,
+    "precision_retard": 0.6270801815431165,
+    "recall_retard": 0.842479674796748,
+    "f1_retard": 0.7189939288811795,
+    "roc_auc": 0.7124121072291805,
+    "false_positives": 493,
+    "false_negatives": 155
+  },
+  "verification": {
+    "pyfunc_reload_ok": true,
+    "max_abs_diff_vs_joblib": 0.0
+  },
+  "serialized_at_utc": "2026-11-30T04:50:21.935824+00:00"
+}

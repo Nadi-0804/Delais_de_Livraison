@@ -1,4 +1,9 @@
 .venv/
+.venv-1/
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
+.pytest_cache/
 .env
+mlruns/
+mlartifacts/

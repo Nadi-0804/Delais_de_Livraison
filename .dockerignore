@@ -1,0 +1,25 @@
+# Environnements virtuels et caches Python
+.venv/
+.venv-1/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Contrôle de version et secrets
+.git/
+.gitignore
+.env
+
+# Données volumineuses, notebooks d'exploration et résultats Jalon 2 non requis dans le conteneur
+*.ipynb
+Original.csv
+shop.csv
+resultats_shopexpress/
+mlruns/
+scripts/
+test/
+journal_de_projet.md
+README.md
