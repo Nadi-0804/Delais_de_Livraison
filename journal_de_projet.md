@@ -57,6 +57,6 @@
 | Modèle sérialisé et rechargeable via MLflow | Écart `<= 1e-9` vs pipeline original | ✅ Validé |
 | Endpoints de supervision opérationnels | `GET /health` = 200, `GET /ready` = True | ✅ Validé |
 | Prédiction valide et gestion des erreurs | `POST /predict` = 200, entrées invalides = 422 clair | ✅ Validé |
-| Latence locale | Temps de réponse `< 1 s` | ✅ Validé |
+| Latence locale | Temps de réponse `< 1 s` |  Validé |
 | Reproductibilité & documentation | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile` prêts | ✅ Prêt |
 | Conteneurisation & déploiement Cloud Run + CI/CD | Build Docker + Cloud Run + GitHub Actions | 🔜 Prochaine étape (cours suivant) |
