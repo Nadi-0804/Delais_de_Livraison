@@ -1,14 +1,17 @@
 """
-Point d'entrée de l'API FastAPI — ShopExpress (Prédiction des retards de livraison).
+Point d'entrée de l'API FastAPI et de l'interface web ShopExpress
+(Prédiction des retards de livraison — variables en français).
 
-Endpoints exposés :
-- GET  /                   : informations générales et liens de documentation
-- GET  /health             : état de disponibilité du service (liveness)
-- GET  /ready              : vérification du chargement effectif du modèle MLflow (readiness)
-- GET  /model-info         : métadonnées, seuil métier et variables attendues
-- POST /predict            : prédiction du risque de retard pour une commande
-- POST /api/v1/predict     : alias versionné de `/predict`
-- POST /predict/batch      : prédiction par lot pour plusieurs commandes
+Routes exposées :
+- GET  /                     : interface web ShopExpress (Logistique intelligente)
+- GET  /interface            : alias vers l'interface web ShopExpress
+- GET  /api/info             : informations JSON sur le service et ses endpoints
+- GET  /health               : état de disponibilité du service (liveness)
+- GET  /ready                : vérification du chargement effectif du modèle MLflow (readiness)
+- GET  /model-info           : métadonnées, seuil métier, variables et top facteurs SHAP
+- POST /predict              : prédiction du risque de retard pour une commande
+- POST /api/v1/predict       : alias versionné de `/predict`
+- POST /predict/batch        : prédiction par lot pour plusieurs commandes
 - POST /api/v1/predict/batch : alias versionné de `/predict/batch`
 """
 
@@ -17,10 +20,12 @@ from __future__ import annotations
 import logging
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.model_loader import model_loader
 from app.utils import (
@@ -37,6 +42,8 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 logger = logging.getLogger("shopexpress.api")
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 @asynccontextmanager
@@ -57,13 +64,17 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="ShopExpress — API de prédiction des retards de livraison",
     description=(
-        "API REST FastAPI exposant le modèle de classification sérialisé avec MLflow "
-        "pour estimer le risque de retard de livraison des commandes ShopExpress "
-        "(Projet IA — Équipe 04 : Nadia Rachelle Gouroubera & Sokhna Aminata Mbacké)."
+        "API REST FastAPI + interface web exposant le modèle de classification "
+        "sérialisé avec MLflow (variables en français) pour estimer le risque de retard "
+        "des commandes ShopExpress (Projet IA — Équipe 04 : Nadia Rachelle Gouroubera & "
+        "Sokhna Aminata Mbacké)."
     ),
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.exception_handler(RequestValidationError)
@@ -81,14 +92,26 @@ async def validation_exception_handler(
     )
 
 
-@app.get("/", tags=["Général"])
-def root() -> dict:
-    """Point d'entrée racine de l'API."""
+@app.get("/", include_in_schema=False)
+@app.get("/interface", include_in_schema=False)
+def serve_web_interface():
+    """Sert l'interface web visuelle ShopExpress."""
+    index_file = STATIC_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return api_info()
+
+
+@app.get("/api/info", tags=["Général"])
+def api_info() -> dict:
+    """Informations générales sur l'API et ses endpoints."""
     return {
         "service": "ShopExpress — Prédiction des retards de livraison",
         "version": app.version,
+        "language": "fr",
         "status": "online",
         "endpoints": {
+            "interface_web": "/",
             "health": "/health",
             "ready": "/ready",
             "model_info": "/model-info",

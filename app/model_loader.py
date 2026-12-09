@@ -42,7 +42,7 @@ class ModelLoader:
         self.metadata: dict[str, Any] = {}
         self.features: list[str] = list(DEFAULT_FEATURES)
         self.decision_threshold: float = DEFAULT_DECISION_THRESHOLD
-        self.model_version: str = "1.0.0"
+        self.model_version: str = "1.1.0"
         self.model_name: str = "Régression logistique"
         self.last_error: str | None = None
 
@@ -65,7 +65,7 @@ class ModelLoader:
             self.decision_threshold = float(
                 self.metadata.get("decision_threshold", DEFAULT_DECISION_THRESHOLD)
             )
-            self.model_version = str(self.metadata.get("model_version", "1.0.0"))
+            self.model_version = str(self.metadata.get("model_version", "1.1.0"))
             self.model_name = str(self.metadata.get("model_name", "Régression logistique"))
 
         threshold_override = os.getenv("DECISION_THRESHOLD")
@@ -151,6 +151,7 @@ class ModelLoader:
             "ready": self.is_ready,
             "model_name": self.model_name,
             "model_version": self.model_version,
+            "language": self.metadata.get("language", "fr"),
             "model_source": self.model_source,
             "decision_threshold": round(self.decision_threshold, 4),
             "threshold_policy": self.metadata.get(
@@ -158,11 +159,12 @@ class ModelLoader:
             ),
             "dataset_version": self.metadata.get("dataset_version", "Original.csv"),
             "features": self.features,
-            "target": self.metadata.get("target", "Reached.on.Time_Y.N"),
+            "target": self.metadata.get("target", "retard_livraison"),
             "class_definition": self.metadata.get(
                 "class_definition", {"0": "À temps", "1": "En retard"}
             ),
             "test_metrics": self.metadata.get("test_metrics", {}),
+            "top_shap_features": self.metadata.get("top_shap_features", []),
         }
 
 

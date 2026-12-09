@@ -16,8 +16,13 @@ flavors:
 is_signature_from_type_hint: false
 mlflow_version: 3.17.2
 model_id: null
+<<<<<<< HEAD
 model_size_bytes: 5882
 model_uuid: b08803fe571f4b5d8c14ae815335665c
+=======
+model_size_bytes: 5839
+model_uuid: c744033bc7b6427b944383fe90dc733f
+>>>>>>> f5841bf25a402c438a66c5c068c8804a754fa104
 prompts: null
 saved_input_example_info:
   artifact_path: input_example.json
@@ -25,16 +30,20 @@ saved_input_example_info:
   serving_input_path: serving_input_example.json
   type: dataframe
 signature:
-  inputs: '[{"type": "string", "name": "Warehouse_block", "required": true}, {"type":
-    "string", "name": "Mode_of_Shipment", "required": true}, {"type": "double", "name":
-    "Customer_care_calls", "required": true}, {"type": "double", "name": "Customer_rating",
-    "required": true}, {"type": "double", "name": "Cost_of_the_Product", "required":
-    true}, {"type": "double", "name": "Prior_purchases", "required": true}, {"type":
-    "string", "name": "Product_importance", "required": true}, {"type": "string",
-    "name": "Gender", "required": true}, {"type": "double", "name": "Discount_offered",
-    "required": true}, {"type": "double", "name": "Weight_in_gms", "required": true}]'
+  inputs: '[{"type": "string", "name": "bloc_entrepot", "required": true}, {"type":
+    "string", "name": "mode_expedition", "required": true}, {"type": "double", "name":
+    "appels_service_client", "required": true}, {"type": "double", "name": "note_client",
+    "required": true}, {"type": "double", "name": "cout_produit", "required": true},
+    {"type": "double", "name": "achats_precedents", "required": true}, {"type": "string",
+    "name": "importance_produit", "required": true}, {"type": "string", "name": "genre",
+    "required": true}, {"type": "double", "name": "rabais_offert", "required": true},
+    {"type": "double", "name": "poids_colis_g", "required": true}]'
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
     2]}}]'
   params: null
 type_hint_from_example: false
+<<<<<<< HEAD
 utc_time_created: '2026-12-02 05:20:21.156725'
+=======
+utc_time_created: '2026-12-09 06:30:57.121498'
+>>>>>>> f5841bf25a402c438a66c5c068c8804a754fa104

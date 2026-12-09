@@ -1,0 +1,420 @@
+const PRESETS = {
+  eleve: {
+    bloc_entrepot: "D",
+    mode_expedition: "Avion",
+    appels_service_client: 4,
+    note_client: 2,
+    cout_produit: 177,
+    achats_precedents: 3,
+    importance_produit: "faible",
+    genre: "F",
+    rabais_offert: 44,
+    poids_colis_g: 1233,
+  },
+  modere: {
+    bloc_entrepot: "A",
+    mode_expedition: "Route",
+    appels_service_client: 4,
+    note_client: 3,
+    cout_produit: 210,
+    achats_precedents: 3,
+    importance_produit: "moyenne",
+    genre: "F",
+    rabais_offert: 10,
+    poids_colis_g: 3600,
+  },
+  faible: {
+    bloc_entrepot: "F",
+    mode_expedition: "Bateau",
+    appels_service_client: 6,
+    note_client: 3,
+    cout_produit: 250,
+    achats_precedents: 5,
+    importance_produit: "faible",
+    genre: "M",
+    rabais_offert: 2,
+    poids_colis_g: 5200,
+  },
+};
+
+const HISTORY_KEY = "shopexpress_history_v2";
+const ARC_LENGTH = 245.04; // pi * 78
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function getFormPayload() {
+  return {
+    bloc_entrepot: $("bloc_entrepot").value,
+    mode_expedition: $("mode_expedition").value,
+    appels_service_client: parseInt($("appels_service_client").value, 10),
+    note_client: parseInt($("note_client").value, 10),
+    cout_produit: parseFloat($("cout_produit").value),
+    achats_precedents: parseInt($("achats_precedents").value, 10),
+    importance_produit: $("importance_produit").value,
+    genre: $("genre").value,
+    rabais_offert: parseFloat($("rabais_offert").value),
+    poids_colis_g: parseFloat($("poids_colis_g").value),
+  };
+}
+
+function applyPreset(name) {
+  const data = PRESETS[name];
+  if (!data) return;
+  Object.entries(data).forEach(([key, val]) => {
+    const el = $(key);
+    if (el) el.value = val;
+  });
+  hideError();
+}
+
+function showError(msg) {
+  const box = $("error-banner");
+  box.textContent = msg;
+  box.style.display = "block";
+}
+
+function hideError() {
+  $("error-banner").style.display = "none";
+}
+
+function riskClass(riskLevel) {
+  if (riskLevel === "Élevé") return "high";
+  if (riskLevel === "Modéré") return "medium";
+  return "low";
+}
+
+function riskStyle(riskLevel) {
+  if (riskLevel === "Élevé") {
+    return {
+      stroke: "var(--danger-accent)",
+      track: "var(--danger-track)",
+      eta: "4 – 7 jours",
+      desc: "Cette commande présente une forte probabilité d'arriver en retard selon notre modèle.",
+    };
+  }
+  if (riskLevel === "Modéré") {
+    return {
+      stroke: "var(--warn-accent)",
+      track: "var(--warn-track)",
+      eta: "2 – 4 jours",
+      desc: "Cette commande dépasse le seuil d'alerte (43,45 %) et mérite un suivi logistique attentif.",
+    };
+  }
+  return {
+    stroke: "var(--ok-accent)",
+    track: "var(--ok-track)",
+    eta: "1 – 2 jours",
+    desc: "Cette commande présente une faible probabilité de retard et devrait arriver à temps.",
+  };
+}
+
+function updateGauge(percent, riskLevel) {
+  const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+  const offset = ARC_LENGTH * (1 - clamped / 100);
+  const style = riskStyle(riskLevel);
+
+  const bg = $("gauge-bg");
+  const fill = $("gauge-fill");
+  bg.style.stroke = style.track;
+  fill.style.stroke = style.stroke;
+  fill.style.strokeDasharray = `${ARC_LENGTH}`;
+  fill.style.strokeDashoffset = `${offset}`;
+
+  $("gauge-value").textContent = `${Math.round(clamped * 10) / 10}`.replace(".", ",") + " %";
+  $("eta-window").textContent = style.eta;
+}
+
+function renderPrediction(data, payload, latencyMs) {
+  updateGauge(data.delay_risk_percent, data.risk_level);
+
+  const cls = riskClass(data.risk_level);
+  const style = riskStyle(data.risk_level);
+  const alertBox = $("alert-box");
+  alertBox.className = `alert-box ${cls}`;
+
+  $("alert-title").textContent = `Risque de retard : ${data.risk_level.toUpperCase()}`;
+  $("alert-desc").textContent = style.desc;
+
+  const recoList = $("reco-list");
+  recoList.innerHTML = "";
+  (data.recommendations || []).forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    recoList.appendChild(li);
+  });
+
+  $("detail-label").textContent = data.label;
+  $("detail-prob").textContent = `${data.delay_risk_percent.toFixed(2).replace(".", ",")} % (${data.delay_probability})`;
+  $("detail-threshold").textContent = `${(data.decision_threshold * 100).toFixed(2).replace(".", ",")} % (${data.decision_threshold})`;
+  $("detail-version").textContent = `v${data.model_version}`;
+  $("detail-latency").textContent = `${Math.round(latencyMs)} ms`;
+  $("detail-summary").textContent = `Bloc ${payload.bloc_entrepot} • ${payload.mode_expedition} • Rabais ${payload.rabais_offert} % • ${payload.poids_colis_g} g`;
+
+  saveToHistory({
+    time: new Date().toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    bloc_entrepot: payload.bloc_entrepot,
+    mode_expedition: payload.mode_expedition,
+    rabais_offert: payload.rabais_offert,
+    poids_colis_g: payload.poids_colis_g,
+    delay_risk_percent: data.delay_risk_percent,
+    label: data.label,
+    risk_level: data.risk_level,
+  });
+}
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveToHistory(entry) {
+  const list = loadHistory();
+  list.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 40)));
+  renderHistoryTables();
+}
+
+function buildRowsHtml(list) {
+  if (!list.length) {
+    return `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune prédiction enregistrée pour le moment.</td></tr>`;
+  }
+  return list
+    .map(
+      (item) => `
+      <tr>
+        <td>${item.time}</td>
+        <td>Bloc ${item.bloc_entrepot}</td>
+        <td>${item.mode_expedition}</td>
+        <td>${item.rabais_offert} %</td>
+        <td>${item.poids_colis_g} g</td>
+        <td><strong>${Number(item.delay_risk_percent).toFixed(1).replace(".", ",")} %</strong></td>
+        <td><span class="badge ${riskClass(item.risk_level)}">${item.label} (${item.risk_level})</span></td>
+      </tr>`
+    )
+    .join("");
+}
+
+function renderHistoryTables(filterText = "") {
+  const list = loadHistory();
+  const q = filterText.trim().toLowerCase();
+  const filtered = q
+    ? list.filter((it) =>
+        `${it.bloc_entrepot} ${it.mode_expedition} ${it.label} ${it.risk_level} ${it.rabais_offert} ${it.poids_colis_g}`
+          .toLowerCase()
+          .includes(q)
+      )
+    : list;
+
+  $("history-tbody").innerHTML = buildRowsHtml(filtered);
+  $("dash-recent-tbody").innerHTML = buildRowsHtml(list.slice(0, 5));
+
+  $("dash-count").textContent = String(list.length);
+  if (list.length) {
+    const delayed = list.filter((x) => x.label === "En retard").length;
+    $("dash-delayed").textContent = `${Math.round((delayed / list.length) * 100)} %`;
+  } else {
+    $("dash-delayed").textContent = "0 %";
+  }
+}
+
+function renderShapBars(containerId, items) {
+  const container = $(containerId);
+  if (!container) return;
+  if (!items || !items.length) {
+    container.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">Données SHAP non disponibles.</p>`;
+    return;
+  }
+  const maxVal = Math.max(...items.map((i) => i.importance), 0.001);
+  container.innerHTML = items
+    .map((item) => {
+      const pct = Math.max(5, Math.round((item.importance / maxVal) * 100));
+      return `
+        <div class="shap-item">
+          <div class="shap-label">
+            <span>${item.variable}</span>
+            <span>${item.importance.toFixed(4)}</span>
+          </div>
+          <div class="shap-track"><div class="shap-bar" style="width:${pct}%"></div></div>
+        </div>`;
+    })
+    .join("");
+}
+
+async function checkApiStatus() {
+  try {
+    const res = await fetch("/ready");
+    if (!res.ok) throw new Error("API non prête");
+    const ready = await res.json();
+    const src = String(ready.model_source || "mlflow").toUpperCase();
+    $("status-dot").className = "dot online";
+    $("status-text").textContent = `API active • ${src} v${ready.model_version}`;
+    $("dash-source").textContent = src;
+    $("notif-status").textContent = `Connecté au serveur FastAPI. Modèle ${ready.model_name} (v${ready.model_version}) chargé via ${src}.`;
+  } catch {
+    $("status-dot").className = "dot offline";
+    $("status-text").textContent = "API hors ligne";
+    $("notif-status").textContent = "Impossible de joindre l'endpoint /ready.";
+  }
+}
+
+async function loadModelInfo() {
+  try {
+    const res = await fetch("/model-info");
+    if (!res.ok) return;
+    const info = await res.json();
+    const m = info.test_metrics || {};
+
+    const recallTxt = m.recall_retard ? `${(m.recall_retard * 100).toFixed(2).replace(".", ",")} %` : "84,25 %";
+    $("kpi-recall").textContent = recallTxt;
+    $("dash-recall").textContent = recallTxt;
+    $("kpi-f1").textContent = m.f1_retard ? `${(m.f1_retard * 100).toFixed(2).replace(".", ",")} %` : "71,90 %";
+    $("kpi-auc").textContent = m.roc_auc ? `${(m.roc_auc * 100).toFixed(2).replace(".", ",")} %` : "71,24 %";
+    $("kpi-threshold").textContent = `${(info.decision_threshold * 100).toFixed(2).replace(".", ",")} %`;
+
+    $("meta-algo").textContent = info.model_name;
+    $("meta-source").textContent = String(info.model_source || "mlflow").toUpperCase();
+    $("meta-dataset").textContent = `${info.dataset_version} (${info.features.length} variables en français)`;
+    $("meta-policy").textContent = info.threshold_policy;
+    $("meta-features").textContent = info.features.join(", ");
+
+    renderShapBars("shap-details-bars", info.top_shap_features);
+    renderShapBars("shap-model-bars", info.top_shap_features);
+  } catch (err) {
+    console.error("Erreur lors du chargement de /model-info:", err);
+  }
+}
+
+async function submitPrediction(event) {
+  if (event) event.preventDefault();
+  hideError();
+
+  const btn = $("predict-btn");
+  btn.disabled = true;
+
+  const payload = getFormPayload();
+  const t0 = performance.now();
+
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const elapsed = performance.now() - t0;
+    const body = await res.json();
+
+    if (!res.ok) {
+      const detailMsg =
+        body.details && body.details.length
+          ? `${body.message} (${body.details[0].loc.slice(-1)[0]} : ${body.details[0].msg})`
+          : body.detail || body.message || "Erreur lors de la prédiction.";
+      showError(detailMsg);
+      return;
+    }
+
+    renderPrediction(body, payload, elapsed);
+  } catch {
+    showError("Impossible de contacter l'API /predict. Vérifiez que le conteneur ou serveur est actif.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function switchView(viewName) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
+  const target = $(`view-${viewName}`);
+  if (target) target.classList.add("active");
+  const nav = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
+  if (nav) nav.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchResultTab(tabName) {
+  document.querySelectorAll(".panel-tab").forEach((b) => b.classList.remove("active"));
+  document.querySelector(`.panel-tab[data-tab="${tabName}"]`).classList.add("active");
+  $("tab-resultat").style.display = tabName === "resultat" ? "block" : "none";
+  $("tab-details").style.display = tabName === "details" ? "block" : "none";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Navigation latérale
+  document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  // Boutons de saut rapide (Tableau de bord & promo sidebar)
+  document.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.jump));
+  });
+  $("promo-guide-btn").addEventListener("click", () => switchView("guide"));
+
+  // Boutons d'essai depuis le Guide d'utilisation
+  document.querySelectorAll("[data-try-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyPreset(btn.dataset.tryPreset);
+      switchView("prediction");
+      switchResultTab("resultat");
+      submitPrediction();
+    });
+  });
+
+  // Onglets Résultat / Détails
+  document.querySelectorAll(".panel-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchResultTab(btn.dataset.tab));
+  });
+  $("open-details-btn").addEventListener("click", () => switchResultTab("details"));
+
+  // Exemples rapides
+  document.querySelectorAll(".preset-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyPreset(btn.dataset.preset);
+      switchResultTab("resultat");
+      submitPrediction();
+    });
+  });
+
+  // Formulaire
+  $("predict-form").addEventListener("submit", submitPrediction);
+  $("reset-btn").addEventListener("click", () => applyPreset("eleve"));
+
+  // Historique & recherche globale
+  $("clear-history-btn").addEventListener("click", () => {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistoryTables();
+  });
+
+  $("global-search").addEventListener("input", (e) => {
+    const val = e.target.value.trim().toLowerCase();
+    if (val === "guide" || val === "aide") {
+      switchView("guide");
+      return;
+    }
+    renderHistoryTables(val);
+  });
+
+  // Notifications
+  $("bell-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("notif-popover").classList.toggle("open");
+  });
+  document.addEventListener("click", () => $("notif-popover").classList.remove("open"));
+
+  // Thème clair / sombre
+  $("theme-btn").addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    $("theme-label").textContent = isDark ? "Mode sombre" : "Mode clair";
+  });
+
+  // Initialisation
+  applyPreset("eleve");
+  renderHistoryTables();
+  checkApiStatus();
+  loadModelInfo();
+  submitPrediction();
+});

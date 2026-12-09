@@ -1,24 +1,51 @@
 {
   "model_name": "Régression logistique",
   "registered_model_name": "ShopExpress_Delay_Predictor",
-  "model_version": "1.0.0",
+  "model_version": "1.1.0",
+  "language": "fr",
   "serialization_format": "mlflow",
   "pyfunc_predict_fn": "predict_proba",
   "mlflow_model_path": "models/mlflow_model",
   "joblib_fallback_path": "models/shopexpress_modele_original.joblib",
   "features": [
-    "Warehouse_block",
-    "Mode_of_Shipment",
-    "Customer_care_calls",
-    "Customer_rating",
-    "Cost_of_the_Product",
-    "Prior_purchases",
-    "Product_importance",
-    "Gender",
-    "Discount_offered",
-    "Weight_in_gms"
+    "bloc_entrepot",
+    "mode_expedition",
+    "appels_service_client",
+    "note_client",
+    "cout_produit",
+    "achats_precedents",
+    "importance_produit",
+    "genre",
+    "rabais_offert",
+    "poids_colis_g"
   ],
-  "target": "Reached.on.Time_Y.N",
+  "column_mapping_en_to_fr": {
+    "ID": "id_commande",
+    "Warehouse_block": "bloc_entrepot",
+    "Mode_of_Shipment": "mode_expedition",
+    "Customer_care_calls": "appels_service_client",
+    "Customer_rating": "note_client",
+    "Cost_of_the_Product": "cout_produit",
+    "Prior_purchases": "achats_precedents",
+    "Product_importance": "importance_produit",
+    "Gender": "genre",
+    "Discount_offered": "rabais_offert",
+    "Weight_in_gms": "poids_colis_g",
+    "Reached.on.Time_Y.N": "retard_livraison"
+  },
+  "category_mappings": {
+    "mode_expedition": {
+      "Flight": "Avion",
+      "Road": "Route",
+      "Ship": "Bateau"
+    },
+    "importance_produit": {
+      "low": "faible",
+      "medium": "moyenne",
+      "high": "élevée"
+    }
+  },
+  "target": "retard_livraison",
   "positive_class": 1,
   "class_definition": {
     "1": "En retard",
@@ -50,9 +77,39 @@
     "false_positives": 493,
     "false_negatives": 155
   },
+  "top_shap_features": [
+    {
+      "variable": "rabais_offert",
+      "importance": 0.12617
+    },
+    {
+      "variable": "poids_colis_g",
+      "importance": 0.0769
+    },
+    {
+      "variable": "appels_service_client",
+      "importance": 0.03084
+    },
+    {
+      "variable": "achats_precedents",
+      "importance": 0.018
+    },
+    {
+      "variable": "cout_produit",
+      "importance": 0.01257
+    },
+    {
+      "variable": "importance_produit_moyenne",
+      "importance": 0.009
+    }
+  ],
   "verification": {
     "pyfunc_reload_ok": true,
     "max_abs_diff_vs_joblib": 0.0
   },
+<<<<<<< HEAD
   "serialized_at_utc": "2026-12-02T05:20:35.316934+00:00"
+=======
+  "serialized_at_utc": "2026-12-09T06:31:03.348028+00:00"
+>>>>>>> f5841bf25a402c438a66c5c068c8804a754fa104
 }
