@@ -1,0 +1,130 @@
+{
+  "model_name": "Régression logistique",
+  "model_version": "1.1.0",
+  "dataset_version": "Original.csv",
+  "decision_threshold": 0.4344794552644667,
+  "threshold_policy": "Rappel minimal 85% atteint",
+  "features": [
+    "bloc_entrepot",
+    "mode_expedition",
+    "appels_service_client",
+    "note_client",
+    "cout_produit",
+    "achats_precedents",
+    "importance_produit",
+    "genre",
+    "rabais_offert",
+    "poids_colis_g"
+  ],
+  "numeric_features": [
+    "appels_service_client",
+    "note_client",
+    "cout_produit",
+    "achats_precedents",
+    "rabais_offert",
+    "poids_colis_g"
+  ],
+  "categorical_features": [
+    "bloc_entrepot",
+    "mode_expedition",
+    "importance_produit",
+    "genre"
+  ],
+  "scaler_mean": [
+    4.046629432393817,
+    2.993375763086115,
+    209.95311079360957,
+    3.575269515521496,
+    13.400831276789193,
+    3633.579685673464
+  ],
+  "scaler_scale": [
+    1.1344400179277707,
+    1.4158044230847036,
+    47.929465636404274,
+    1.523557548316948,
+    16.177323958346243,
+    1629.47643767903
+  ],
+  "onehot_categories": [
+    [
+      "A",
+      "B",
+      "C",
+      "D",
+      "F"
+    ],
+    [
+      "Avion",
+      "Bateau",
+      "Route"
+    ],
+    [
+      "faible",
+      "moyenne",
+      "élevée"
+    ],
+    [
+      "F",
+      "M"
+    ]
+  ],
+  "coef": [
+    -0.15892516486894281,
+    0.023151420044790993,
+    -0.0746714887165426,
+    -0.11709249365376573,
+    1.2138055660246472,
+    -0.39049010226580566,
+    -0.016528816299646937,
+    0.03396649735277558,
+    -0.048510282901550475,
+    0.028019251640726026,
+    0.0031325975934822278,
+    0.010094703914294048,
+    0.0022255837067141964,
+    -0.01224104023522195,
+    -0.047915166199745514,
+    -0.09145077017319093,
+    0.1394451837587223,
+    -0.01969163326587997,
+    0.019770880651665493
+  ],
+  "intercept": 0.7450775585150896,
+  "test_metrics": {
+    "threshold_label": "Seuil retenu 0.434",
+    "accuracy": 0.6072727272727273,
+    "precision_retard": 0.6270801815431165,
+    "recall_retard": 0.842479674796748,
+    "f1_retard": 0.7189939288811795,
+    "roc_auc": 0.7124121072291805,
+    "false_positives": 493,
+    "false_negatives": 155
+  },
+  "top_shap_features": [
+    {
+      "variable": "rabais_offert",
+      "importance": 0.12617
+    },
+    {
+      "variable": "poids_colis_g",
+      "importance": 0.0769
+    },
+    {
+      "variable": "appels_service_client",
+      "importance": 0.03084
+    },
+    {
+      "variable": "achats_precedents",
+      "importance": 0.018
+    },
+    {
+      "variable": "cout_produit",
+      "importance": 0.01257
+    },
+    {
+      "variable": "importance_produit_moyenne",
+      "importance": 0.009
+    }
+  ]
+}

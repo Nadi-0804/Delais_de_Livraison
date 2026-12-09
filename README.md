@@ -1,7 +1,8 @@
 # ShopExpress — Prédiction du risque de retard de livraison (Déploiement UA 3)
 
 **Équipe 04 :** Nadia Rachelle Gouroubera & Sokhna Aminata Mbacké  
-**Cours :** `031111 IFM` — Projet IA : Méthodologie et déploiement (Collège la Cité)
+**Cours :** `031111 IFM` — Projet IA : Méthodologie et déploiement (Collège la Cité)  
+**Application en ligne (GitHub Pages) :** https://nadi-0804.github.io/Delais_de_Livraison/
 
 Ce dépôt contient la solution complète **ShopExpress** (entièrement traduite en français) : modélisation (Jalons 1 & 2), sérialisation structurée avec **MLflow**, **API REST FastAPI**, **interface web visuelle ShopExpress**, tests automatisés et **conteneurisation Docker** validée.
 
