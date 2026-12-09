@@ -16,8 +16,8 @@ flavors:
 is_signature_from_type_hint: false
 mlflow_version: 3.17.2
 model_id: null
-model_size_bytes: 5839
-model_uuid: 56cfd5d658ac4d508beb93ad7d9defea
+model_size_bytes: 5117
+model_uuid: 1788db3b8ed4423cbefbb6dbcf104044
 prompts: null
 saved_input_example_info:
   artifact_path: input_example.json
@@ -27,14 +27,12 @@ saved_input_example_info:
 signature:
   inputs: '[{"type": "string", "name": "bloc_entrepot", "required": true}, {"type":
     "string", "name": "mode_expedition", "required": true}, {"type": "double", "name":
-    "appels_service_client", "required": true}, {"type": "double", "name": "note_client",
-    "required": true}, {"type": "double", "name": "cout_produit", "required": true},
-    {"type": "double", "name": "achats_precedents", "required": true}, {"type": "string",
-    "name": "importance_produit", "required": true}, {"type": "string", "name": "genre",
-    "required": true}, {"type": "double", "name": "rabais_offert", "required": true},
-    {"type": "double", "name": "poids_colis_g", "required": true}]'
+    "cout_produit", "required": true}, {"type": "double", "name": "achats_precedents",
+    "required": true}, {"type": "string", "name": "importance_produit", "required":
+    true}, {"type": "double", "name": "rabais_offert", "required": true}, {"type":
+    "double", "name": "poids_colis_g", "required": true}]'
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
     2]}}]'
   params: null
 type_hint_from_example: false
-utc_time_created: '2026-12-09 07:41:05.502225'
+utc_time_created: '2026-12-09 18:51:26.779546'

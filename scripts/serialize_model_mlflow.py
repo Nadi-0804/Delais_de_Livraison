@@ -189,13 +189,14 @@ def serialize_model(log_run: bool = False) -> dict:
     metadata = {
         "model_name": package.get("model_name", "Régression logistique"),
         "registered_model_name": REGISTERED_MODEL_NAME,
-        "model_version": "1.1.0",
+        "model_version": str(package.get("model_version", "2.0.0")),
         "language": "fr",
         "serialization_format": "mlflow",
         "pyfunc_predict_fn": "predict_proba",
         "mlflow_model_path": "models/mlflow_model",
         "joblib_fallback_path": "models/shopexpress_modele_original.joblib",
         "features": features,
+        "excluded_features": package.get("excluded_features", {}),
         "column_mapping_en_to_fr": package.get(
             "column_mapping_en_to_fr", TRADUCTION_COLONNES
         ),

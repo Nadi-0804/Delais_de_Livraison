@@ -2,42 +2,33 @@ const PRESETS = {
   eleve: {
     bloc_entrepot: "D",
     mode_expedition: "Avion",
-    appels_service_client: 4,
-    note_client: 2,
     cout_produit: 177,
     achats_precedents: 3,
     importance_produit: "faible",
-    genre: "F",
     rabais_offert: 44,
     poids_colis_g: 1233,
   },
   modere: {
     bloc_entrepot: "A",
     mode_expedition: "Route",
-    appels_service_client: 4,
-    note_client: 3,
     cout_produit: 210,
     achats_precedents: 3,
     importance_produit: "moyenne",
-    genre: "F",
     rabais_offert: 10,
     poids_colis_g: 3600,
   },
   faible: {
     bloc_entrepot: "F",
     mode_expedition: "Bateau",
-    appels_service_client: 6,
-    note_client: 3,
     cout_produit: 250,
-    achats_precedents: 5,
+    achats_precedents: 6,
     importance_produit: "faible",
-    genre: "M",
     rabais_offert: 2,
-    poids_colis_g: 5200,
+    poids_colis_g: 5500,
   },
 };
 
-const HISTORY_KEY = "shopexpress_pages_history_v1";
+const HISTORY_KEY = "shopexpress_pages_history_v2";
 const ARC_LENGTH = 245.04; // pi * 78
 
 let MODEL_WEIGHTS = null;
@@ -50,12 +41,9 @@ function getFormPayload() {
   return {
     bloc_entrepot: $("bloc_entrepot").value,
     mode_expedition: $("mode_expedition").value,
-    appels_service_client: parseInt($("appels_service_client").value, 10),
-    note_client: parseInt($("note_client").value, 10),
     cout_produit: parseFloat($("cout_produit").value),
     achats_precedents: parseInt($("achats_precedents").value, 10),
     importance_produit: $("importance_produit").value,
-    genre: $("genre").value,
     rabais_offert: parseFloat($("rabais_offert").value),
     poids_colis_g: parseFloat($("poids_colis_g").value),
   };
@@ -65,11 +53,6 @@ function validatePayload(p) {
   if (!["A", "B", "C", "D", "F"].includes(p.bloc_entrepot)) return "Bloc d'entrepôt invalide (A, B, C, D ou F).";
   if (!["Avion", "Route", "Bateau"].includes(p.mode_expedition)) return "Mode d'expédition invalide.";
   if (!["faible", "moyenne", "élevée"].includes(p.importance_produit)) return "Importance du produit invalide.";
-  if (!["F", "M"].includes(p.genre)) return "Genre invalide (F ou M).";
-  if (Number.isNaN(p.appels_service_client) || p.appels_service_client < 0 || p.appels_service_client > 20)
-    return "Appels service client doit être entre 0 et 20.";
-  if (Number.isNaN(p.note_client) || p.note_client < 1 || p.note_client > 5)
-    return "La note client doit être entre 1 et 5.";
   if (Number.isNaN(p.cout_produit) || p.cout_produit <= 0 || p.cout_produit > 10000)
     return "Le coût du produit doit être strictement positif.";
   if (Number.isNaN(p.achats_precedents) || p.achats_precedents < 0 || p.achats_precedents > 100)

@@ -69,7 +69,7 @@ app = FastAPI(
         "des commandes ShopExpress (Projet IA — Équipe 04 : Nadia Rachelle Gouroubera & "
         "Sokhna Aminata Mbacké)."
     ),
-    version="1.1.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 

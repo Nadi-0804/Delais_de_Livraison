@@ -1,7 +1,7 @@
 {
   "model_name": "Régression logistique",
   "registered_model_name": "ShopExpress_Delay_Predictor",
-  "model_version": "1.1.0",
+  "model_version": "2.0.0",
   "language": "fr",
   "serialization_format": "mlflow",
   "pyfunc_predict_fn": "predict_proba",
@@ -10,15 +10,18 @@
   "features": [
     "bloc_entrepot",
     "mode_expedition",
-    "appels_service_client",
-    "note_client",
     "cout_produit",
     "achats_precedents",
     "importance_produit",
-    "genre",
     "rabais_offert",
     "poids_colis_g"
   ],
+  "excluded_features": {
+    "id_commande": "Identifiant unique sans valeur prédictive",
+    "appels_service_client": "Risque de fuite de données (appels pouvant survenir après le début du retard)",
+    "note_client": "Risque de fuite de données (note client généralement attribuée après livraison)",
+    "genre": "Considération éthique d'équité et impact prédictif quasi nul"
+  },
   "column_mapping_en_to_fr": {
     "ID": "id_commande",
     "Warehouse_block": "bloc_entrepot",
@@ -51,7 +54,7 @@
     "1": "En retard",
     "0": "À temps"
   },
-  "decision_threshold": 0.4344794552644667,
+  "decision_threshold": 0.4406061065285588,
   "threshold_policy": "Rappel minimal 85% atteint",
   "minimum_recall_target": 0.85,
   "hyperparameters": {
@@ -68,44 +71,44 @@
     "mlflow": "3.17.2"
   },
   "test_metrics": {
-    "threshold_label": "Seuil retenu 0.434",
-    "accuracy": 0.6072727272727273,
-    "precision_retard": 0.6270801815431165,
-    "recall_retard": 0.842479674796748,
-    "f1_retard": 0.7189939288811795,
-    "roc_auc": 0.7124121072291805,
-    "false_positives": 493,
-    "false_negatives": 155
+    "threshold_label": "Seuil retenu 0.441",
+    "accuracy": 0.6187878787878788,
+    "precision_retard": 0.636643571978445,
+    "recall_retard": 0.8404471544715447,
+    "f1_retard": 0.724485326325011,
+    "roc_auc": 0.7198036451085231,
+    "false_positives": 472,
+    "false_negatives": 157
   },
   "top_shap_features": [
     {
       "variable": "rabais_offert",
-      "importance": 0.12617
+      "importance": 0.13186
     },
     {
       "variable": "poids_colis_g",
-      "importance": 0.0769
-    },
-    {
-      "variable": "appels_service_client",
-      "importance": 0.03084
+      "importance": 0.06811
     },
     {
       "variable": "achats_precedents",
-      "importance": 0.018
+      "importance": 0.01981
     },
     {
       "variable": "cout_produit",
-      "importance": 0.01257
+      "importance": 0.01865
     },
     {
       "variable": "importance_produit_moyenne",
-      "importance": 0.009
+      "importance": 0.00905
+    },
+    {
+      "variable": "importance_produit_faible",
+      "importance": 0.00583
     }
   ],
   "verification": {
     "pyfunc_reload_ok": true,
     "max_abs_diff_vs_joblib": 0.0
   },
-  "serialized_at_utc": "2026-12-09T07:41:17.881247+00:00"
+  "serialized_at_utc": "2026-12-09T18:51:32.980405+00:00"
 }

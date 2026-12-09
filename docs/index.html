@@ -102,7 +102,7 @@
     <div id="notif-popover" class="notif-popover" role="status">
       <h4>État de la plateforme IA</h4>
       <p id="notif-status">Modèle MLflow en cours de vérification...</p>
-      <p>Seuil métier actif : <strong>43,45 %</strong> (rappel cible ≥ 85 %).</p>
+      <p>Seuil métier actif : <strong>44,06 %</strong> (rappel cible ≥ 85 %, modèle v2.0 à 7 variables sans fuite).</p>
     </div>
 
     <!-- ================= VUE 1 : PRÉDICTION (MAQUETTE FIDÈLE) ================= -->
@@ -264,35 +264,7 @@
                   </div>
                 </div>
 
-                <!-- 7. Appels service client -->
-                <div class="field">
-                  <label class="field-label" for="appels_service_client">
-                    Appels service client
-                    <span class="info-tip" data-tip="Nombre de contacts enregistrés auprès du service client pour cette commande (0 à 20).">i</span>
-                  </label>
-                  <div class="input-box">
-                    <span class="field-icon fi-cyan">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    </span>
-                    <input id="appels_service_client" type="number" min="0" max="20" step="1" required />
-                  </div>
-                </div>
-
-                <!-- 8. Note client -->
-                <div class="field">
-                  <label class="field-label" for="note_client">
-                    Note client (1 à 5)
-                    <span class="info-tip" data-tip="Évaluation moyenne du client sur la plateforme (de 1 à 5 étoiles).">i</span>
-                  </label>
-                  <div class="input-box">
-                    <span class="field-icon fi-amber">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    </span>
-                    <input id="note_client" type="number" min="1" max="5" step="1" required />
-                  </div>
-                </div>
-
-                <!-- 9. Achats précédents -->
+                <!-- 7. Achats précédents -->
                 <div class="field">
                   <label class="field-label" for="achats_precedents">
                     Achats précédents
@@ -306,20 +278,17 @@
                   </div>
                 </div>
 
-                <!-- 10. Genre -->
+                <!-- 8. Badge rigueur scientifique (modèle v2.0 sans fuite) -->
                 <div class="field">
-                  <label class="field-label" for="genre">
-                    Genre client
-                    <span class="info-tip" data-tip="Variable historique du jeu de données Original.csv (F ou M).">i</span>
-                  </label>
-                  <div class="input-box">
+                  <div class="field-label">
+                    Périmètre du modèle (v2.0)
+                    <span class="info-tip" data-tip="Arbitrage Jalon 3 : appels_service_client, note_client (fuite post-expédition) et genre (équité) exclus — F1 amélioré à 72,45 %.">i</span>
+                  </div>
+                  <div class="input-box" style="background:var(--ok-bg);border-color:var(--ok-border);cursor:pointer;" data-jump="guide">
                     <span class="field-icon fi-teal">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                     </span>
-                    <select id="genre" required>
-                      <option value="F">Féminin (F)</option>
-                      <option value="M">Masculin (M)</option>
-                    </select>
+                    <span style="font-size:0.79rem;font-weight:600;color:var(--ok-text);line-height:1.25;">7 variables d'expédition • Zéro fuite &amp; zéro biais de genre</span>
                   </div>
                 </div>
               </div>
@@ -362,7 +331,7 @@
                 <div id="gauge-value" class="gauge-value">-- %</div>
                 <div class="gauge-sub">
                   Risque de retard
-                  <span class="info-tip" data-tip="Probabilité estimée par le modèle MLflow. Au-dessus du seuil de 43,45 %, la commande est classée En retard.">i</span>
+                  <span class="info-tip" data-tip="Probabilité estimée par le modèle MLflow v2.0. Au-dessus du seuil de 44,06 %, la commande est classée En retard.">i</span>
                 </div>
               </div>
 
@@ -572,17 +541,17 @@
           <div class="step-card">
             <div class="step-num">01</div>
             <h3>Saisir la commande</h3>
-            <p>Dans l'onglet <strong>Prédiction</strong>, remplissez les 10 informations de la commande ou cliquez sur un exemple rapide en haut du formulaire.</p>
+            <p>Dans l'onglet <strong>Prédiction</strong>, remplissez les 7 informations connues à l'expédition ou cliquez sur un exemple rapide en haut du formulaire.</p>
           </div>
           <div class="step-card">
             <div class="step-num">02</div>
             <h3>Lancer l'analyse IA</h3>
-            <p>Cliquez sur <strong>Prédire le risque de retard</strong>. L'application appelle l'API FastAPI (<code>POST /predict</code>) et le modèle MLflow en quelques millisecondes.</p>
+            <p>Cliquez sur <strong>Prédire le risque de retard</strong>. L'application appelle le modèle MLflow v2.0 (sans fuite ni biais de genre) en quelques millisecondes.</p>
           </div>
           <div class="step-card">
             <div class="step-num">03</div>
             <h3>Lire la jauge</h3>
-            <p>La jauge affiche la probabilité de retard (0 à 100 %) ainsi que le délai estimé et la décision finale selon notre seuil métier (43,45 %).</p>
+            <p>La jauge affiche la probabilité de retard (0 à 100 %) ainsi que le délai estimé et la décision finale selon notre seuil métier (44,06 %).</p>
           </div>
           <div class="step-card">
             <div class="step-num">04</div>
@@ -594,11 +563,11 @@
         <!-- Légende des 3 niveaux de risque -->
         <div class="risk-legend-grid">
           <div class="risk-card low">
-            <strong>Risque FAIBLE (&lt; 43,45 %) — Livraison à temps</strong>
+            <strong>Risque FAIBLE (&lt; 44,06 %) — Livraison à temps</strong>
             <p>La probabilité de retard est sous le seuil d'alerte. La commande peut suivre le circuit d'expédition standard (livraison estimée : 1 – 2 jours).</p>
           </div>
           <div class="risk-card medium">
-            <strong>Risque MODÉRÉ (43,45 % à 69,9 %) — À surveiller</strong>
+            <strong>Risque MODÉRÉ (44,06 % à 69,9 %) — À surveiller</strong>
             <p>La commande dépasse le seuil métier calibré pour capter ≥ 85 % des vrais retards. Il est conseillé de la placer sous suivi logistique (2 – 4 jours).</p>
           </div>
           <div class="risk-card high">
@@ -607,7 +576,7 @@
           </div>
         </div>
 
-        <!-- Dictionnaire des 10 champs -->
+        <!-- Dictionnaire des 7 champs retenus -->
         <div class="card" style="margin-bottom:20px;">
           <div class="card-head">
             <div class="card-head-left">
@@ -615,8 +584,8 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
               </div>
               <div>
-                <h2>Signification des 10 champs de la commande</h2>
-                <p>Chaque champ correspond directement à une variable française utilisée par le modèle MLflow.</p>
+                <h2>Signification des 7 champs retenus (modèle final v2.0)</h2>
+                <p>Uniquement les variables réellement disponibles au moment de l'expédition, en français.</p>
               </div>
             </div>
           </div>
@@ -629,10 +598,6 @@
             <div class="dict-item">
               <span class="field-icon fi-slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l2 14H4L6 7z"/></svg></span>
               <div><strong>Poids du colis (g)<code>poids_colis_g</code></strong><p>Facteur n°2 du modèle : poids en grammes (ex. 1 200 g à 6 000 g). Doit être strictement positif.</p></div>
-            </div>
-            <div class="dict-item">
-              <span class="field-icon fi-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6"/></svg></span>
-              <div><strong>Appels service client<code>appels_service_client</code></strong><p>Nombre de contacts avec le support (0 à 20). Facteur n°3 dans l'explication SHAP.</p></div>
             </div>
             <div class="dict-item">
               <span class="field-icon fi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/></svg></span>
@@ -652,15 +617,11 @@
             </div>
             <div class="dict-item">
               <span class="field-icon fi-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></span>
-              <div><strong>Achats précédents<code>achats_precedents</code></strong><p>Nombre de commandes antérieures du client (fidélité).</p></div>
+              <div><strong>Achats précédents<code>achats_precedents</code></strong><p>Nombre de commandes antérieures du client (fidélité connue au moment de l'achat).</p></div>
             </div>
-            <div class="dict-item">
-              <span class="field-icon fi-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-              <div><strong>Note client<code>note_client</code></strong><p>Satisfaction moyenne du client entre <strong>1</strong> et <strong>5</strong>.</p></div>
-            </div>
-            <div class="dict-item">
-              <span class="field-icon fi-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-              <div><strong>Genre client<code>genre</code></strong><p>Variable présente dans <code>Original.csv</code> (<strong>F</strong> ou <strong>M</strong>), à impact quasi nul selon SHAP.</p></div>
+            <div class="dict-item" style="background:var(--ok-bg);border-color:var(--ok-border);">
+              <span class="field-icon fi-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <div><strong>Variables exclues (arbitrage Jalon 3)</strong><p><strong>appels_service_client</strong> et <strong>note_client</strong> retirées (fuite post-expédition) ; <strong>genre</strong> retiré (équité). Résultat : F1 amélioré de 71,90 % → 72,45 % et −21 fausses alertes.</p></div>
             </div>
           </div>
         </div>
@@ -679,8 +640,8 @@
             </div>
           </div>
           <p style="font-size:0.86rem;color:var(--text-secondary);">
-            Le modèle a été entraîné sur <code>Original.csv</code> (10 999 commandes, dont 59,7 % en retard) avec un seuil de <strong>43,45 %</strong> pour minimiser les retards manqués.
-            Aucune donnée personnelle identifiante (nom, adresse, courriel) n'est collectée ni journalisée par l'API.
+            Le modèle final v2.0 (7 variables sans fuite) a été entraîné sur <code>Original.csv</code> (10 999 commandes, dont 59,7 % en retard) avec un seuil de <strong>44,06 %</strong> pour minimiser les retards manqués (Rappel 84,04 %, F1 72,45 %, ROC-AUC 71,98 %).
+            Aucune donnée personnelle identifiante ni attribut sensible (genre) n'est utilisé par le modèle.
             Pour les tests techniques des endpoints REST, ouvrez <a href="https://github.com/Nadi-0804/Delais_de_Livraison" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">le dépôt GitHub du projet (API FastAPI + Docker)</a>.
           </p>
         </div>

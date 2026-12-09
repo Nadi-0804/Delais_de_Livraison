@@ -1,10 +1,12 @@
 """
-Fonctions utilitaires et schémas de validation (en français) pour l'API ShopExpress.
+Fonctions utilitaires et schémas de validation (7 variables finales en français) pour l'API ShopExpress.
 
-Ce module regroupe :
-- les schémas Pydantic d'entrée et de sortie (10 variables en français, validation stricte) ;
-- la préparation des données dans l'ordre exact des variables attendues par le modèle MLflow ;
-- l'interprétation métier de la probabilité de retard (seuil optimisé, niveau de risque et recommandations).
+Arbitrage Jalon 3 (fuite de données & éthique) :
+- Variables retenues (7, toutes connues dès la prise en charge de la commande) :
+  bloc_entrepot, mode_expedition, cout_produit, achats_precedents,
+  importance_produit, rabais_offert, poids_colis_g.
+- Variables exclues : id_commande (identifiant), appels_service_client & note_client
+  (risque de fuite post-expédition), genre (équité et impact prédictif nul).
 """
 
 from __future__ import annotations
@@ -17,30 +19,25 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 DEFAULT_FEATURES: list[str] = [
     "bloc_entrepot",
     "mode_expedition",
-    "appels_service_client",
-    "note_client",
     "cout_produit",
     "achats_precedents",
     "importance_produit",
-    "genre",
     "rabais_offert",
     "poids_colis_g",
 ]
 
 NUMERIC_FEATURES: set[str] = {
-    "appels_service_client",
-    "note_client",
     "cout_produit",
     "achats_precedents",
     "rabais_offert",
     "poids_colis_g",
 }
 
-DEFAULT_DECISION_THRESHOLD: float = 0.4344794552644667
+DEFAULT_DECISION_THRESHOLD: float = 0.4406
 
 
 class OrderInput(BaseModel):
-    """Données d'une commande ShopExpress (variables en français) envoyées à `/predict`."""
+    """Données d'une commande ShopExpress (7 variables connues à l'expédition) envoyées à `/predict`."""
 
     bloc_entrepot: Literal["A", "B", "C", "D", "F"] = Field(
         ...,
@@ -49,18 +46,6 @@ class OrderInput(BaseModel):
     mode_expedition: Literal["Avion", "Route", "Bateau"] = Field(
         ...,
         description="Mode d'expédition du colis (Avion, Route ou Bateau).",
-    )
-    appels_service_client: int = Field(
-        ...,
-        ge=0,
-        le=20,
-        description="Nombre d'appels au service client associés à la commande.",
-    )
-    note_client: int = Field(
-        ...,
-        ge=1,
-        le=5,
-        description="Note attribuée par le client (1 à 5).",
     )
     cout_produit: float = Field(
         ...,
@@ -77,10 +62,6 @@ class OrderInput(BaseModel):
     importance_produit: Literal["faible", "moyenne", "élevée"] = Field(
         ...,
         description="Niveau d'importance du produit (faible, moyenne ou élevée).",
-    )
-    genre: Literal["F", "M"] = Field(
-        ...,
-        description="Genre renseigné dans le jeu de données historique (F ou M).",
     )
     rabais_offert: float = Field(
         ...,
@@ -112,12 +93,9 @@ class OrderInput(BaseModel):
             "example": {
                 "bloc_entrepot": "D",
                 "mode_expedition": "Avion",
-                "appels_service_client": 4,
-                "note_client": 2,
                 "cout_produit": 177,
                 "achats_precedents": 3,
                 "importance_produit": "faible",
-                "genre": "F",
                 "rabais_offert": 44,
                 "poids_colis_g": 1233,
             }

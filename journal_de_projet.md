@@ -54,15 +54,20 @@
   2. **Conteneurisation Docker validée localement :** build réussi de l'image `shopexpress-api:v1` (`python:3.13-slim`, port `8080`) et vérification en direct des endpoints `/health`, `/ready`, `/model-info` et `/predict` à l'intérieur du conteneur.
   3. **Interface web visuelle ShopExpress :** création de `app/static/` (HTML/CSS/JS autonomes sans dépendance externe) inspirée de notre maquette, servie directement par FastAPI sur `/` et connectée en temps réel à `/ready`, `/model-info` et `/predict` (formulaire français, jauge de risque animée, recommandations, historique local et carte du modèle).
 
+### Entrée 3 — 9 décembre 2026 : Arbitrage fuite de données & équité (`v2.0.0` à 7 variables) et publication GitHub Pages
+- **Travail réalisé :**
+  1. **Arbitrage scientifique sur la fuite de données et l'équité (retour Jalon 2) :** comparaison contrôlée sur les mêmes partitions stratifiées entre 10 variables (F1 `71,90 %`, ROC-AUC `71,24 %`, 493 FP), 8 variables sans `appels_service_client`/`note_client` (F1 `72,34 %`, ROC-AUC `71,99 %`, 472 FP) et **7 variables sans appels, note ni `genre`** (seuil `0,4406`, Rappel **`84,04 %`**, Précision **`63,66 %`**, F1 **`72,45 %`**, ROC-AUC **`71,98 %`**, **472 FP / 157 FN**).
+  2. **Mise à jour cohérente de toute la chaîne (`v2.0.0`) :** notebook `Original_Jalon2_ShopExpress.ipynb` ré-exécuté, modèle MLflow re-sérialisé (`écart 0.00`), API FastAPI et 12 tests validés, interface web ShopExpress + Guide d'utilisation mis à jour sur 7 variables, conteneur Docker `shopexpress-api:v1` reconstruit et validé.
+  3. **Publication en ligne sur GitHub Pages :** export statique (`docs/`) avec poids exacts de la régression logistique (parité `2,22e-16` vérifiée sur 200 commandes), publié à `https://nadi-0804.github.io/Delais_de_Livraison/`.
+
 ---
 
 ## Critères Go / No-Go pour la mise en production
 
 | Critère | Seuil / Exigence | État actuel |
 | --- | --- | --- |
-| Modèle sérialisé en français et rechargeable via MLflow | Écart `<= 1e-9` vs pipeline original | ✅ Validé (`v1.1.0`) |
+| Modèle sérialisé en français (7 variables sans fuite) via MLflow | Écart `<= 1e-9` vs pipeline original | ✅ Validé (`v2.0.0`) |
 | Endpoints de supervision opérationnels | `GET /health` = 200, `GET /ready` = True | ✅ Validé |
 | Prédiction valide et gestion des erreurs | `POST /predict` = 200, entrées invalides = 422 clair | ✅ Validé (12/12 tests) |
-| Latence locale et Docker | Temps de réponse `< 1 s` | ✅ Validé (~10 ms) |
-| Conteneurisation Docker locale + interface web | Image `shopexpress-api:v1` fonctionnelle sur port 8080 | ✅ Validé |
-| Déploiement Cloud Run & CI/CD | Push image + Cloud Run + GitHub Actions | 🔜 Étape finale cloud |
+| Latence locale et Docker | Temps de réponse `< 1 s` | ✅ Validé (~9 ms) |
+| Conteneurisation Docker locale + interface web + GitHub Pages | Image `shopexpress-api:v1` + URL publique `github.io` actives | ✅ Validé |

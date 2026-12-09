@@ -159,6 +159,7 @@ class ModelLoader:
             ),
             "dataset_version": self.metadata.get("dataset_version", "Original.csv"),
             "features": self.features,
+            "excluded_features": self.metadata.get("excluded_features", {}),
             "target": self.metadata.get("target", "retard_livraison"),
             "class_definition": self.metadata.get(
                 "class_definition", {"0": "À temps", "1": "En retard"}
