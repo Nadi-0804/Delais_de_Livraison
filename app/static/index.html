@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopExpress — Prédiction logistique intelligente</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Barre latérale -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ShopExpress</h1>
+          <span>Logistique intelligente</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-btn active" data-view="prediction" type="button">
+          ✨ Prédiction
+        </button>
+        <button class="nav-btn" data-view="historique" type="button">
+          🕒 Historique
+        </button>
+        <button class="nav-btn" data-view="modele" type="button">
+          📊 Modèle &amp; Performances
+        </button>
+        <a class="nav-btn" href="/docs" target="_blank" rel="noopener">
+          ⚙️ Documentation API (/docs)
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-promo">
+      <p>Anticipez les retards, améliorez l'expérience client.</p>
+      <small>Propulsé par FastAPI, MLflow &amp; Docker — Projet IA UA 3</small>
+    </div>
+  </aside>
+
+  <!-- Contenu principal -->
+  <div class="main">
+    <header class="topbar">
+      <div class="status-pill">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text">Vérification de l'API...</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="theme-btn" class="theme-btn" type="button">🌙 Mode sombre</button>
+        <div class="profile">
+          <div class="avatar">E4</div>
+          <div class="profile-text">
+            <strong>Nadia &amp; Aminata</strong>
+            <span>Équipe 04 • Collège la Cité</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- VUE 1 : PRÉDICTION -->
+      <section id="view-prediction" class="view active">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Accueil &rsaquo; Prédiction</div>
+            <h2>Prédire <span>le délai de livraison</span></h2>
+            <p>Entrez les informations d'une commande pour estimer le risque de retard et obtenir des recommandations.</p>
+          </div>
+          <div class="preset-bar" aria-label="Exemples rapides">
+            <button type="button" class="preset-btn danger" data-preset="eleve">🔴 Exemple risque élevé</button>
+            <button type="button" class="preset-btn warn" data-preset="modere">🟠 Exemple modéré</button>
+            <button type="button" class="preset-btn ok" data-preset="faible">🟢 Exemple à temps</button>
+          </div>
+        </div>
+
+        <div class="grid-predict">
+          <!-- Formulaire -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon">📦</div>
+              <div>
+                <h3>Informations de la commande</h3>
+                <p>Les 10 variables en français attendues par le modèle MLflow.</p>
+              </div>
+            </div>
+
+            <form id="predict-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="mode_expedition">Mode d'expédition <span class="hint">mode_expedition</span></label>
+                  <select id="mode_expedition" required>
+                    <option value="Avion">Avion</option>
+                    <option value="Route">Route</option>
+                    <option value="Bateau">Bateau</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="bloc_entrepot">Bloc d'entrepôt <span class="hint">bloc_entrepot</span></label>
+                  <select id="bloc_entrepot" required>
+                    <option value="A">Bloc A</option>
+                    <option value="B">Bloc B</option>
+                    <option value="C">Bloc C</option>
+                    <option value="D">Bloc D</option>
+                    <option value="F">Bloc F</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="poids_colis_g">Poids du colis (g) <span class="hint">poids_colis_g</span></label>
+                  <input id="poids_colis_g" type="number" min="1" max="50000" step="1" required />
+                </div>
+
+                <div class="field">
+                  <label for="cout_produit">Coût du produit ($) <span class="hint">cout_produit</span></label>
+                  <input id="cout_produit" type="number" min="1" max="10000" step="0.5" required />
+                </div>
+
+                <div class="field">
+                  <label for="rabais_offert">Rabais accordé (%) <span class="hint">rabais_offert</span></label>
+                  <input id="rabais_offert" type="number" min="0" max="100" step="0.5" required />
+                </div>
+
+                <div class="field">
+                  <label for="importance_produit">Importance du produit <span class="hint">importance_produit</span></label>
+                  <select id="importance_produit" required>
+                    <option value="faible">Faible</option>
+                    <option value="moyenne">Moyenne</option>
+                    <option value="élevée">Élevée</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="appels_service_client">Appels service client <span class="hint">0 à 20</span></label>
+                  <input id="appels_service_client" type="number" min="0" max="20" step="1" required />
+                </div>
+
+                <div class="field">
+                  <label for="note_client">Note client <span class="hint">1 à 5</span></label>
+                  <input id="note_client" type="number" min="1" max="5" step="1" required />
+                </div>
+
+                <div class="field">
+                  <label for="achats_precedents">Achats précédents <span class="hint">achats_precedents</span></label>
+                  <input id="achats_precedents" type="number" min="0" max="100" step="1" required />
+                </div>
+
+                <div class="field">
+                  <label for="genre">Genre <span class="hint">genre</span></label>
+                  <select id="genre" required>
+                    <option value="F">Féminin (F)</option>
+                    <option value="M">Masculin (M)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="error-banner" class="error-banner" role="alert"></div>
+
+              <div class="form-actions">
+                <button id="reset-btn" type="button" class="btn btn-secondary">↻ Réinitialiser</button>
+                <button id="predict-btn" type="submit" class="btn btn-primary">✨ Prédire le risque de retard &rsaquo;</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panneau résultat -->
+          <div class="card">
+            <div class="panel-tabs">
+              <button class="panel-tab active" data-tab="resultat" type="button">📊 Résultat</button>
+              <button class="panel-tab" data-tab="details" type="button">📄 Détails</button>
+            </div>
+
+            <div id="tab-resultat">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 200 115" aria-label="Jauge de risque de retard">
+                  <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" />
+                  <path id="gauge-fill" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                </svg>
+                <div id="gauge-value" class="gauge-value">-- %</div>
+                <div class="gauge-sub">Risque de retard estimé</div>
+              </div>
+
+              <div id="alert-box" class="alert-box">
+                <strong id="alert-title">En attente d'analyse...</strong>
+                <p id="alert-desc">Cliquez sur « Prédire le risque de retard » pour interroger le modèle.</p>
+              </div>
+
+              <div class="reco-box">
+                <strong>💡 Recommandations</strong>
+                <ul id="reco-list">
+                  <li>Les recommandations apparaîtront ici après l'analyse.</li>
+                </ul>
+              </div>
+
+              <button id="open-details-btn" type="button" class="details-btn">📄 Voir les facteurs influents &rsaquo;</button>
+            </div>
+
+            <div id="tab-details" style="display:none;">
+              <div class="kv-list">
+                <div class="kv-row"><span>Décision</span><strong id="detail-label">-</strong></div>
+                <div class="kv-row"><span>Probabilité brute</span><strong id="detail-prob">-</strong></div>
+                <div class="kv-row"><span>Seuil métier appliqué</span><strong id="detail-threshold">-</strong></div>
+                <div class="kv-row"><span>Version du modèle</span><strong id="detail-version">-</strong></div>
+                <div class="kv-row"><span>Latence API</span><strong id="detail-latency">-</strong></div>
+                <div class="kv-row"><span>Résumé commande</span><strong id="detail-summary">-</strong></div>
+              </div>
+              <strong style="display:block;font-size:0.9rem;margin-bottom:10px;">Facteurs les plus influents (SHAP)</strong>
+              <div id="shap-details-bars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VUE 2 : HISTORIQUE -->
+      <section id="view-historique" class="view">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Accueil &rsaquo; Historique</div>
+            <h2>Historique <span>des prédictions</span></h2>
+            <p>Dernières commandes évaluées sur cet appareil.</p>
+          </div>
+          <button id="clear-history-btn" type="button" class="btn btn-secondary">🗑️ Effacer l'historique</button>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Heure</th>
+                <th>Entrepôt</th>
+                <th>Expédition</th>
+                <th>Rabais</th>
+                <th>Poids</th>
+                <th>Risque</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VUE 3 : MODÈLE & PERFORMANCES -->
+      <section id="view-modele" class="view">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Accueil &rsaquo; Modèle &amp; Performances</div>
+            <h2>Carte du modèle <span>ShopExpress</span></h2>
+            <p>Métriques officielles mesurées sur le jeu de test (Jalon 2) et configuration déployée avec MLflow.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span>Rappel retards (test)</span><strong id="kpi-recall">--</strong></div>
+          <div class="kpi"><span>F1-score retards (test)</span><strong id="kpi-f1">--</strong></div>
+          <div class="kpi"><span>ROC-AUC (test)</span><strong id="kpi-auc">--</strong></div>
+          <div class="kpi"><span>Seuil métier retenu</span><strong id="kpi-threshold">--</strong></div>
+        </div>
+
+        <div class="grid-predict">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon">🧠</div>
+              <div>
+                <h3>Spécifications techniques</h3>
+                <p>Récupérées en direct depuis <code>GET /model-info</code></p>
+              </div>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Algorithme</span><strong id="meta-algo">-</strong></div>
+              <div class="kv-row"><span>Source de chargement</span><strong id="meta-source">-</strong></div>
+              <div class="kv-row"><span>Jeu de données</span><strong id="meta-dataset">-</strong></div>
+              <div class="kv-row"><span>Politique de seuil</span><strong id="meta-policy">-</strong></div>
+              <div class="kv-row"><span>Variables d'entrée</span><strong id="meta-features" style="text-align:right;max-width:65%;">-</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon">📈</div>
+              <div>
+                <h3>Importance moyenne des variables (SHAP)</h3>
+                <p>Contribution moyenne à la probabilité de retard</p>
+              </div>
+            </div>
+            <div id="shap-model-bars"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

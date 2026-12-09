@@ -1,10 +1,10 @@
 """
-Sérialisation structurée du modèle ShopExpress avec MLflow.
+Sérialisation structurée du modèle ShopExpress (variables en français) avec MLflow.
 
 Ce script :
-1. Charge le paquet de modèle validé au Jalon 2 (`resultats_shopexpress/shopexpress_modele_original.joblib`).
-2. Infère la signature MLflow (entrées/sorties) à partir d'un exemple réel issu de `Original.csv`.
-3. Exporte le modèle au format structuré MLflow dans `models/mlflow_model/` (avec `pyfunc_predict_fn="predict_proba"`).
+1. Charge le paquet de modèle validé (`resultats_shopexpress/shopexpress_modele_original.joblib`).
+2. Traduit l'exemple d'entrée issu de `Original.csv` en français (mêmes noms et modalités que le notebook).
+3. Infère la signature MLflow (entrées/sorties en français) et exporte le modèle dans `models/mlflow_model/`.
 4. Enregistre les métadonnées métier (`models/model_metadata.json`) et une copie de référence `.joblib`.
 5. Vérifie immédiatement le rechargement via `mlflow.pyfunc.load_model()` et la cohérence des prédictions.
 6. Peut optionnellement enregistrer un run dans MLflow / DagsHub avec `--log-run`.
@@ -35,6 +35,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_JOBLIB = PROJECT_ROOT / "resultats_shopexpress" / "shopexpress_modele_original.joblib"
 DATA_CSV = PROJECT_ROOT / "Original.csv"
 TEST_RESULTS_CSV = PROJECT_ROOT / "resultats_shopexpress" / "resultats_test_original.csv"
+SHAP_CSV = PROJECT_ROOT / "resultats_shopexpress" / "importance_shap_original.csv"
 
 MODELS_DIR = PROJECT_ROOT / "models"
 MLFLOW_MODEL_DIR = MODELS_DIR / "mlflow_model"
@@ -44,6 +45,48 @@ METADATA_PATH = MODELS_DIR / "model_metadata.json"
 REGISTERED_MODEL_NAME = "ShopExpress_Delay_Predictor"
 DEFAULT_EXPERIMENT_NAME = "ShopExpress_Deploiement_UA3"
 
+TRADUCTION_COLONNES = {
+    "ID": "id_commande",
+    "Warehouse_block": "bloc_entrepot",
+    "Mode_of_Shipment": "mode_expedition",
+    "Customer_care_calls": "appels_service_client",
+    "Customer_rating": "note_client",
+    "Cost_of_the_Product": "cout_produit",
+    "Prior_purchases": "achats_precedents",
+    "Product_importance": "importance_produit",
+    "Gender": "genre",
+    "Discount_offered": "rabais_offert",
+    "Weight_in_gms": "poids_colis_g",
+    "Reached.on.Time_Y.N": "retard_livraison",
+}
+
+TRADUCTION_MODE_EXPEDITION = {
+    "Flight": "Avion",
+    "Road": "Route",
+    "Ship": "Bateau",
+}
+
+TRADUCTION_IMPORTANCE = {
+    "low": "faible",
+    "medium": "moyenne",
+    "high": "élevée",
+}
+
+
+def load_french_sample(features: list[str], n_rows: int = 5) -> pd.DataFrame:
+    """Charge un échantillon depuis Original.csv et applique la traduction française."""
+    df = pd.read_csv(DATA_CSV).head(n_rows).copy()
+    df = df.rename(columns=TRADUCTION_COLONNES)
+    if "mode_expedition" in df.columns:
+        df["mode_expedition"] = df["mode_expedition"].replace(TRADUCTION_MODE_EXPEDITION)
+    if "importance_produit" in df.columns:
+        df["importance_produit"] = df["importance_produit"].replace(TRADUCTION_IMPORTANCE)
+
+    df_sample = df[features].copy()
+    for col in df_sample.select_dtypes(include=["number"]).columns:
+        df_sample[col] = df_sample[col].astype("float64")
+    return df_sample
+
 
 def load_test_metrics() -> dict:
     """Lit les métriques de test du Jalon 2 si le fichier CSV est présent."""
@@ -52,7 +95,6 @@ def load_test_metrics() -> dict:
     df_res = pd.read_csv(TEST_RESULTS_CSV, index_col=0)
     if len(df_res) == 0:
         return {}
-    # Dernière ligne = seuil retenu (0.434)
     row = df_res.iloc[-1]
     return {
         "threshold_label": str(df_res.index[-1]),
@@ -64,6 +106,21 @@ def load_test_metrics() -> dict:
         "false_positives": int(row["Faux positifs"]),
         "false_negatives": int(row["Faux négatifs"]),
     }
+
+
+def load_top_shap_features(top_n: int = 6) -> list[dict]:
+    """Lit les principales variables influentes calculées par SHAP si disponibles."""
+    if not SHAP_CSV.exists():
+        return []
+    df_shap = pd.read_csv(SHAP_CSV)
+    if len(df_shap) == 0:
+        return []
+    items = []
+    for _, row in df_shap.head(top_n).iterrows():
+        raw_name = str(row.iloc[0])
+        clean_name = raw_name.replace("numeric__", "").replace("categorical__", "")
+        items.append({"variable": clean_name, "importance": round(float(row.iloc[1]), 5)})
+    return items
 
 
 def serialize_model(log_run: bool = False) -> dict:
@@ -78,12 +135,7 @@ def serialize_model(log_run: bool = False) -> dict:
     features: list[str] = list(package["features"])
     threshold = float(package["decision_threshold"])
 
-    # Exemple d'entrée issu du dataset original pour générer la signature MLflow.
-    # Les colonnes numériques sont converties en float64 pour rendre la signature
-    # MLflow compatible avec les entiers comme avec les flottants à l'inférence.
-    df_sample = pd.read_csv(DATA_CSV)[features].head(5).copy()
-    for col in df_sample.select_dtypes(include=["number"]).columns:
-        df_sample[col] = df_sample[col].astype("float64")
+    df_sample = load_french_sample(features, n_rows=5)
     sample_probs = pipeline.predict_proba(df_sample)
     signature = infer_signature(df_sample, sample_probs)
 
@@ -97,8 +149,6 @@ def serialize_model(log_run: bool = False) -> dict:
         f"mlflow=={mlflow.__version__}",
     ]
 
-    # Exporter d'abord dans un dossier temporaire puis copier dans models/mlflow_model/
-    # (évite les verrous transitoires de OneDrive lors de la suppression de dossiers sous Windows).
     with tempfile.TemporaryDirectory() as tmp_dir:
         staged_dir = Path(tmp_dir) / "mlflow_model"
         mlflow.sklearn.save_model(
@@ -123,10 +173,8 @@ def serialize_model(log_run: bool = False) -> dict:
             else:
                 shutil.copy2(item, dest)
 
-    # Copier aussi l'artefact joblib de référence dans models/
     shutil.copy2(SOURCE_JOBLIB, BACKUP_JOBLIB)
 
-    # Vérification immédiate du rechargement via mlflow.pyfunc.load_model()
     reloaded_pyfunc = mlflow.pyfunc.load_model(str(MLFLOW_MODEL_DIR))
     reloaded_probs = np.asarray(reloaded_pyfunc.predict(df_sample))
     max_diff = float(np.max(np.abs(sample_probs - reloaded_probs)))
@@ -136,17 +184,29 @@ def serialize_model(log_run: bool = False) -> dict:
         )
 
     test_metrics = load_test_metrics()
+    top_shap = load_top_shap_features(top_n=6)
 
     metadata = {
         "model_name": package.get("model_name", "Régression logistique"),
         "registered_model_name": REGISTERED_MODEL_NAME,
-        "model_version": "1.0.0",
+        "model_version": "1.1.0",
+        "language": "fr",
         "serialization_format": "mlflow",
         "pyfunc_predict_fn": "predict_proba",
         "mlflow_model_path": "models/mlflow_model",
         "joblib_fallback_path": "models/shopexpress_modele_original.joblib",
         "features": features,
-        "target": package.get("target", "Reached.on.Time_Y.N"),
+        "column_mapping_en_to_fr": package.get(
+            "column_mapping_en_to_fr", TRADUCTION_COLONNES
+        ),
+        "category_mappings": package.get(
+            "category_mappings",
+            {
+                "mode_expedition": TRADUCTION_MODE_EXPEDITION,
+                "importance_produit": TRADUCTION_IMPORTANCE,
+            },
+        ),
+        "target": package.get("target", "retard_livraison"),
         "positive_class": int(package.get("positive_class", 1)),
         "class_definition": package.get(
             "class_definition", {"0": "À temps", "1": "En retard"}
@@ -165,6 +225,7 @@ def serialize_model(log_run: bool = False) -> dict:
             "mlflow": mlflow.__version__,
         },
         "test_metrics": test_metrics,
+        "top_shap_features": top_shap,
         "verification": {
             "pyfunc_reload_ok": True,
             "max_abs_diff_vs_joblib": max_diff,
@@ -175,7 +236,7 @@ def serialize_model(log_run: bool = False) -> dict:
     with open(METADATA_PATH, "w", encoding="utf-8") as fh:
         json.dump(metadata, fh, indent=2, ensure_ascii=False)
 
-    print(f"[OK] Modèle MLflow sauvegardé dans : {MLFLOW_MODEL_DIR}")
+    print(f"[OK] Modèle MLflow (français) sauvegardé dans : {MLFLOW_MODEL_DIR}")
     print(f"[OK] Métadonnées sauvegardées dans : {METADATA_PATH}")
     print(f"[OK] Vérification mlflow.pyfunc.load_model() réussie (écart max = {max_diff:.2e})")
 
@@ -203,12 +264,13 @@ def log_to_mlflow_tracking(
     experiment_name = os.getenv("MLFLOW_EXPERIMENT_NAME", DEFAULT_EXPERIMENT_NAME)
     mlflow.set_experiment(experiment_name)
 
-    with mlflow.start_run(run_name="ShopExpress_LogisticRegression_v1") as run:
+    with mlflow.start_run(run_name="ShopExpress_LogisticRegression_FR_v1.1") as run:
         mlflow.log_param("model_name", metadata["model_name"])
+        mlflow.log_param("language", "fr")
         mlflow.log_param("dataset_version", metadata["dataset_version"])
         mlflow.log_param("decision_threshold", metadata["decision_threshold"])
         mlflow.log_param("threshold_policy", metadata["threshold_policy"])
-        mlflow.log_param("features", json.dumps(metadata["features"]))
+        mlflow.log_param("features", json.dumps(metadata["features"], ensure_ascii=False))
         mlflow.log_param("hyperparameters", json.dumps(metadata["hyperparameters"]))
 
         for key, value in metadata.get("test_metrics", {}).items():
@@ -230,7 +292,7 @@ def log_to_mlflow_tracking(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Sérialise le modèle ShopExpress au format MLflow."
+        description="Sérialise le modèle ShopExpress (variables en français) au format MLflow."
     )
     parser.add_argument(
         "--log-run",

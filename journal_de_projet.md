@@ -48,15 +48,21 @@
   - *Incompatibilité d'environnement* : mitigation par épinglage strict dans `requirements.txt` et base Docker `python:3.13-slim`.
   - *Dérive en production (Data / Concept Drift)* : à monitorer dans la suite du Jalon 3 (journalisation anonymisée des entrées/sorties et plan de réentraînement).
 
+### Entrée 2 — 9 décembre 2026 : Francisation complète, validation Docker et interface web ShopExpress
+- **Travail réalisé :**
+  1. **Traduction complète des variables en français :** renommage des 10 variables explicatives (`bloc_entrepot`, `mode_expedition`, `appels_service_client`, `note_client`, `cout_produit`, `achats_precedents`, `importance_produit`, `genre`, `rabais_offert`, `poids_colis_g`), des catégories (`Avion`, `Route`, `Bateau` ; `faible`, `moyenne`, `élevée`) et de la cible (`retard_livraison`) dans `Original_Jalon2_ShopExpress.ipynb`, ré-exécution complète du notebook et re-sérialisation MLflow (`v1.1.0`, écart `0.00e+00`).
+  2. **Conteneurisation Docker validée localement :** build réussi de l'image `shopexpress-api:v1` (`python:3.13-slim`, port `8080`) et vérification en direct des endpoints `/health`, `/ready`, `/model-info` et `/predict` à l'intérieur du conteneur.
+  3. **Interface web visuelle ShopExpress :** création de `app/static/` (HTML/CSS/JS autonomes sans dépendance externe) inspirée de notre maquette, servie directement par FastAPI sur `/` et connectée en temps réel à `/ready`, `/model-info` et `/predict` (formulaire français, jauge de risque animée, recommandations, historique local et carte du modèle).
+
 ---
 
-## Critères Go / No-Go pour la mise en production (préliminaire)
+## Critères Go / No-Go pour la mise en production
 
 | Critère | Seuil / Exigence | État actuel |
 | --- | --- | --- |
-| Modèle sérialisé et rechargeable via MLflow | Écart `<= 1e-9` vs pipeline original | ✅ Validé |
+| Modèle sérialisé en français et rechargeable via MLflow | Écart `<= 1e-9` vs pipeline original | ✅ Validé (`v1.1.0`) |
 | Endpoints de supervision opérationnels | `GET /health` = 200, `GET /ready` = True | ✅ Validé |
-| Prédiction valide et gestion des erreurs | `POST /predict` = 200, entrées invalides = 422 clair | ✅ Validé |
-| Latence locale | Temps de réponse `< 1 s` |  Validé |
-| Reproductibilité & documentation | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile` prêts | ✅ Prêt |
-| Conteneurisation & déploiement Cloud Run + CI/CD | Build Docker + Cloud Run + GitHub Actions | 🔜 Prochaine étape (cours suivant) |
+| Prédiction valide et gestion des erreurs | `POST /predict` = 200, entrées invalides = 422 clair | ✅ Validé (12/12 tests) |
+| Latence locale et Docker | Temps de réponse `< 1 s` | ✅ Validé (~10 ms) |
+| Conteneurisation Docker locale + interface web | Image `shopexpress-api:v1` fonctionnelle sur port 8080 | ✅ Validé |
+| Déploiement Cloud Run & CI/CD | Push image + Cloud Run + GitHub Actions | 🔜 Étape finale cloud |

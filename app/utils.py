@@ -1,8 +1,8 @@
 """
-Fonctions utilitaires et schémas de validation pour l'API ShopExpress.
+Fonctions utilitaires et schémas de validation (en français) pour l'API ShopExpress.
 
 Ce module regroupe :
-- les schémas Pydantic d'entrée et de sortie (validation stricte des requêtes) ;
+- les schémas Pydantic d'entrée et de sortie (10 variables en français, validation stricte) ;
 - la préparation des données dans l'ordre exact des variables attendues par le modèle MLflow ;
 - l'interprétation métier de la probabilité de retard (seuil optimisé, niveau de risque et recommandations).
 """
@@ -12,103 +12,114 @@ from __future__ import annotations
 from typing import Literal
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 DEFAULT_FEATURES: list[str] = [
-    "Warehouse_block",
-    "Mode_of_Shipment",
-    "Customer_care_calls",
-    "Customer_rating",
-    "Cost_of_the_Product",
-    "Prior_purchases",
-    "Product_importance",
-    "Gender",
-    "Discount_offered",
-    "Weight_in_gms",
+    "bloc_entrepot",
+    "mode_expedition",
+    "appels_service_client",
+    "note_client",
+    "cout_produit",
+    "achats_precedents",
+    "importance_produit",
+    "genre",
+    "rabais_offert",
+    "poids_colis_g",
 ]
 
 NUMERIC_FEATURES: set[str] = {
-    "Customer_care_calls",
-    "Customer_rating",
-    "Cost_of_the_Product",
-    "Prior_purchases",
-    "Discount_offered",
-    "Weight_in_gms",
+    "appels_service_client",
+    "note_client",
+    "cout_produit",
+    "achats_precedents",
+    "rabais_offert",
+    "poids_colis_g",
 }
 
 DEFAULT_DECISION_THRESHOLD: float = 0.4344794552644667
 
 
 class OrderInput(BaseModel):
-    """Données d'une commande ShopExpress envoyées à l'endpoint `/predict`."""
+    """Données d'une commande ShopExpress (variables en français) envoyées à `/predict`."""
 
-    Warehouse_block: Literal["A", "B", "C", "D", "F"] = Field(
+    bloc_entrepot: Literal["A", "B", "C", "D", "F"] = Field(
         ...,
         description="Bloc d'entrepôt d'origine (A, B, C, D ou F).",
     )
-    Mode_of_Shipment: Literal["Flight", "Road", "Ship"] = Field(
+    mode_expedition: Literal["Avion", "Route", "Bateau"] = Field(
         ...,
-        description="Mode d'expédition (Flight, Road ou Ship).",
+        description="Mode d'expédition du colis (Avion, Route ou Bateau).",
     )
-    Customer_care_calls: int = Field(
+    appels_service_client: int = Field(
         ...,
         ge=0,
         le=20,
         description="Nombre d'appels au service client associés à la commande.",
     )
-    Customer_rating: int = Field(
+    note_client: int = Field(
         ...,
         ge=1,
         le=5,
         description="Note attribuée par le client (1 à 5).",
     )
-    Cost_of_the_Product: float = Field(
+    cout_produit: float = Field(
         ...,
         gt=0,
         le=10000,
         description="Coût du produit en dollars ($).",
     )
-    Prior_purchases: int = Field(
+    achats_precedents: int = Field(
         ...,
         ge=0,
         le=100,
-        description="Nombre d'achats précédents du client.",
+        description="Nombre d'achats précédents effectués par le client.",
     )
-    Product_importance: Literal["low", "medium", "high"] = Field(
+    importance_produit: Literal["faible", "moyenne", "élevée"] = Field(
         ...,
-        description="Niveau d'importance du produit (low, medium ou high).",
+        description="Niveau d'importance du produit (faible, moyenne ou élevée).",
     )
-    Gender: Literal["F", "M"] = Field(
+    genre: Literal["F", "M"] = Field(
         ...,
         description="Genre renseigné dans le jeu de données historique (F ou M).",
     )
-    Discount_offered: float = Field(
+    rabais_offert: float = Field(
         ...,
         ge=0,
         le=100,
         description="Rabais accordé sur la commande (%).",
     )
-    Weight_in_gms: float = Field(
+    poids_colis_g: float = Field(
         ...,
         gt=0,
         le=50000,
         description="Poids du colis en grammes (g).",
     )
 
+    @field_validator("importance_produit", mode="before")
+    @classmethod
+    def normalize_importance(cls, value: object) -> object:
+        """Accepte aussi 'elevee' sans accent pour faciliter les tests manuels."""
+        if isinstance(value, str):
+            cleaned = value.strip().lower()
+            if cleaned == "elevee":
+                return "élevée"
+            return cleaned
+        return value
+
     model_config = ConfigDict(
         extra="forbid",
         json_schema_extra={
             "example": {
-                "Warehouse_block": "D",
-                "Mode_of_Shipment": "Flight",
-                "Customer_care_calls": 4,
-                "Customer_rating": 2,
-                "Cost_of_the_Product": 177,
-                "Prior_purchases": 3,
-                "Product_importance": "low",
-                "Gender": "F",
-                "Discount_offered": 44,
-                "Weight_in_gms": 1233,
+                "bloc_entrepot": "D",
+                "mode_expedition": "Avion",
+                "appels_service_client": 4,
+                "note_client": 2,
+                "cout_produit": 177,
+                "achats_precedents": 3,
+                "importance_produit": "faible",
+                "genre": "F",
+                "rabais_offert": 44,
+                "poids_colis_g": 1233,
             }
         },
     )
