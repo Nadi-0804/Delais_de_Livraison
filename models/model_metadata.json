@@ -107,9 +107,5 @@
     "pyfunc_reload_ok": true,
     "max_abs_diff_vs_joblib": 0.0
   },
-<<<<<<< HEAD
-  "serialized_at_utc": "2026-12-02T05:20:35.316934+00:00"
-=======
-  "serialized_at_utc": "2026-12-09T06:31:03.348028+00:00"
->>>>>>> f5841bf25a402c438a66c5c068c8804a754fa104
+  "serialized_at_utc": "2026-12-09T07:41:17.881247+00:00"
 }
