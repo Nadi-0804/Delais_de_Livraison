@@ -3,300 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopExpress — Prédiction logistique intelligente</title>
+  <title>ShopExpress — Logistique intelligente</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <!-- Barre latérale -->
+  <!-- ================= BARRE LATÉRALE ================= -->
   <aside class="sidebar">
-    <div>
+    <div class="sidebar-top">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
             <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
             <line x1="12" y1="22.08" x2="12" y2="12"/>
           </svg>
         </div>
         <div>
-          <h1>ShopExpress</h1>
-          <span>Logistique intelligente</span>
+          <div class="brand-name">Shop<span>Express</span></div>
+          <span class="brand-sub">Logistique intelligente</span>
         </div>
       </div>
 
       <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-btn" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          Tableau de bord
+        </button>
+
         <button class="nav-btn active" data-view="prediction" type="button">
-          ✨ Prédiction
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          Prédiction
         </button>
+
+        <button class="nav-btn" data-view="analyse" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analyse des données
+        </button>
+
         <button class="nav-btn" data-view="historique" type="button">
-          🕒 Historique
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          Historique
         </button>
-        <button class="nav-btn" data-view="modele" type="button">
-          📊 Modèle &amp; Performances
+
+        <button class="nav-btn" data-view="guide" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+          Guide d'utilisation
         </button>
+
         <a class="nav-btn" href="/docs" target="_blank" rel="noopener">
-          ⚙️ Documentation API (/docs)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          API Swagger (/docs)
         </a>
       </nav>
     </div>
 
-    <div class="sidebar-promo">
-      <p>Anticipez les retards, améliorez l'expérience client.</p>
-      <small>Propulsé par FastAPI, MLflow &amp; Docker — Projet IA UA 3</small>
+    <div class="sidebar-bottom">
+      <div class="sidebar-truck-wrap">
+        <img src="/static/images/sidebar-truck.jpg" alt="Camion logistique ShopExpress" />
+      </div>
+      <div class="sidebar-promo">
+        <p>Anticipez les retards, améliorez l'expérience client.</p>
+        <button id="promo-guide-btn" class="promo-arrow-btn" type="button" title="Ouvrir le guide d'utilisation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
     </div>
   </aside>
 
-  <!-- Contenu principal -->
+  <!-- ================= ZONE PRINCIPALE ================= -->
   <div class="main">
     <header class="topbar">
-      <div class="status-pill">
-        <span id="status-dot" class="dot"></span>
-        <span id="status-text">Vérification de l'API...</span>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="global-search" type="search" placeholder="Rechercher dans l'historique ou taper « guide »..." />
       </div>
 
       <div class="topbar-right">
-        <button id="theme-btn" class="theme-btn" type="button">🌙 Mode sombre</button>
+        <div class="api-chip" title="Statut temps réel de l'API FastAPI et du modèle MLflow">
+          <span id="status-dot" class="dot"></span>
+          <span id="status-text">Vérification API...</span>
+        </div>
+
+        <button id="bell-btn" class="bell-btn" type="button" aria-label="Notifications système">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-dot"></span>
+        </button>
+
         <div class="profile">
-          <div class="avatar">E4</div>
+          <div class="avatar">NR</div>
           <div class="profile-text">
             <strong>Nadia &amp; Aminata</strong>
-            <span>Équipe 04 • Collège la Cité</span>
+            <span>Équipe 04 • Analystes</span>
           </div>
         </div>
       </div>
     </header>
 
-    <main class="content">
-      <!-- VUE 1 : PRÉDICTION -->
-      <section id="view-prediction" class="view active">
-        <div class="page-header">
-          <div>
-            <div class="breadcrumb">Accueil &rsaquo; Prédiction</div>
-            <h2>Prédire <span>le délai de livraison</span></h2>
-            <p>Entrez les informations d'une commande pour estimer le risque de retard et obtenir des recommandations.</p>
+    <div id="notif-popover" class="notif-popover" role="status">
+      <h4>État de la plateforme IA</h4>
+      <p id="notif-status">Modèle MLflow en cours de vérification...</p>
+      <p>Seuil métier actif : <strong>43,45 %</strong> (rappel cible ≥ 85 %).</p>
+    </div>
+
+    <!-- ================= VUE 1 : PRÉDICTION (MAQUETTE FIDÈLE) ================= -->
+    <section id="view-prediction" class="view active">
+      <div class="hero-banner">
+        <img class="hero-bg-img" src="/static/images/hero-parcel.jpg" alt="Colis ShopExpress géolocalisé" />
+        <div class="hero-inner">
+          <div class="hero-top-row">
+            <div class="breadcrumb">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span>&rsaquo;</span>
+              <span>Prédiction</span>
+            </div>
+
+            <button id="theme-btn" class="theme-pill" type="button">
+              <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span id="theme-label">Mode clair</span>
+            </button>
           </div>
-          <div class="preset-bar" aria-label="Exemples rapides">
-            <button type="button" class="preset-btn danger" data-preset="eleve">🔴 Exemple risque élevé</button>
-            <button type="button" class="preset-btn warn" data-preset="modere">🟠 Exemple modéré</button>
-            <button type="button" class="preset-btn ok" data-preset="faible">🟢 Exemple à temps</button>
+
+          <div class="hero-main-row">
+            <div class="hero-text">
+              <h1>Prédire <span>le délai de livraison</span></h1>
+              <p>Entrez les informations d'une commande pour estimer le risque de retard et obtenir des recommandations.</p>
+            </div>
+
+            <div class="eta-card">
+              <div class="eta-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </div>
+              <div>
+                <small>Livraison estimée</small>
+                <strong id="eta-window">2 – 4 jours</strong>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
+      <div class="content">
         <div class="grid-predict">
-          <!-- Formulaire -->
+          <!-- CARTE FORMULAIRE -->
           <div class="card">
             <div class="card-head">
-              <div class="card-head-icon">📦</div>
-              <div>
-                <h3>Informations de la commande</h3>
-                <p>Les 10 variables en français attendues par le modèle MLflow.</p>
+              <div class="card-head-left">
+                <div class="card-head-icon" aria-hidden="true">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <div>
+                  <h2>Informations de la commande</h2>
+                  <p>Remplissez les champs ci-dessous avec les informations connues au moment de l'expédition.</p>
+                </div>
+              </div>
+
+              <div class="preset-bar" aria-label="Exemples rapides">
+                <button type="button" class="preset-chip" data-preset="eleve"><span class="chip-dot red"></span>Risque élevé</button>
+                <button type="button" class="preset-chip" data-preset="modere"><span class="chip-dot amber"></span>Modéré</button>
+                <button type="button" class="preset-chip" data-preset="faible"><span class="chip-dot green"></span>À temps</button>
               </div>
             </div>
 
             <form id="predict-form">
               <div class="form-grid">
+                <!-- 1. Mode d'expédition -->
                 <div class="field">
-                  <label for="mode_expedition">Mode d'expédition <span class="hint">mode_expedition</span></label>
-                  <select id="mode_expedition" required>
-                    <option value="Avion">Avion</option>
-                    <option value="Route">Route</option>
-                    <option value="Bateau">Bateau</option>
-                  </select>
+                  <label class="field-label" for="mode_expedition">
+                    Mode d'expédition
+                    <span class="info-tip" data-tip="Moyen de transport choisi pour expédier la commande : Avion, Route ou Bateau.">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-blue">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </span>
+                    <select id="mode_expedition" required>
+                      <option value="Avion">Avion</option>
+                      <option value="Route">Route</option>
+                      <option value="Bateau">Bateau</option>
+                    </select>
+                  </div>
                 </div>
 
+                <!-- 2. Importance du produit -->
                 <div class="field">
-                  <label for="bloc_entrepot">Bloc d'entrepôt <span class="hint">bloc_entrepot</span></label>
-                  <select id="bloc_entrepot" required>
-                    <option value="A">Bloc A</option>
-                    <option value="B">Bloc B</option>
-                    <option value="C">Bloc C</option>
-                    <option value="D">Bloc D</option>
-                    <option value="F">Bloc F</option>
-                  </select>
+                  <label class="field-label" for="importance_produit">
+                    Importance du produit
+                    <span class="info-tip" data-tip="Niveau de priorité commerciale attribué à l'article (faible, moyenne ou élevée).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-indigo">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                    </span>
+                    <select id="importance_produit" required>
+                      <option value="faible">Faible</option>
+                      <option value="moyenne">Moyenne</option>
+                      <option value="élevée">Élevée</option>
+                    </select>
+                  </div>
                 </div>
 
+                <!-- 3. Poids du colis -->
                 <div class="field">
-                  <label for="poids_colis_g">Poids du colis (g) <span class="hint">poids_colis_g</span></label>
-                  <input id="poids_colis_g" type="number" min="1" max="50000" step="1" required />
+                  <label class="field-label" for="poids_colis_g">
+                    Poids du colis (g)
+                    <span class="info-tip" data-tip="Poids total du colis en grammes (ex. 1233 g). Facteur n°2 le plus influent selon SHAP.">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-slate">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l2 14H4L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                    </span>
+                    <input id="poids_colis_g" type="number" min="1" max="50000" step="1" required />
+                  </div>
                 </div>
 
+                <!-- 4. Valeur / coût du produit -->
                 <div class="field">
-                  <label for="cout_produit">Coût du produit ($) <span class="hint">cout_produit</span></label>
-                  <input id="cout_produit" type="number" min="1" max="10000" step="0.5" required />
+                  <label class="field-label" for="cout_produit">
+                    Coût du produit ($)
+                    <span class="info-tip" data-tip="Valeur marchande du produit commandé en dollars ($).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-slate">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1.1-3 2.5 1.3 2 3 2.5 3 1.1 3 2.5-1.3 2.5-3 2.5-3-1.1-3-2.5"/><line x1="12" y1="5.5" x2="12" y2="18.5"/></svg>
+                    </span>
+                    <input id="cout_produit" type="number" min="1" max="10000" step="0.5" required />
+                  </div>
                 </div>
 
+                <!-- 5. Entrepôt d'origine -->
                 <div class="field">
-                  <label for="rabais_offert">Rabais accordé (%) <span class="hint">rabais_offert</span></label>
-                  <input id="rabais_offert" type="number" min="0" max="100" step="0.5" required />
+                  <label class="field-label" for="bloc_entrepot">
+                    Entrepôt d'origine
+                    <span class="info-tip" data-tip="Bloc d'entrepôt ShopExpress d'où part le colis (A, B, C, D ou F).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-blue">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
+                    <select id="bloc_entrepot" required>
+                      <option value="A">Entrepôt — Bloc A</option>
+                      <option value="B">Entrepôt — Bloc B</option>
+                      <option value="C">Entrepôt — Bloc C</option>
+                      <option value="D">Entrepôt — Bloc D</option>
+                      <option value="F">Entrepôt — Bloc F</option>
+                    </select>
+                  </div>
                 </div>
 
+                <!-- 6. Rabais accordé -->
                 <div class="field">
-                  <label for="importance_produit">Importance du produit <span class="hint">importance_produit</span></label>
-                  <select id="importance_produit" required>
-                    <option value="faible">Faible</option>
-                    <option value="moyenne">Moyenne</option>
-                    <option value="élevée">Élevée</option>
-                  </select>
+                  <label class="field-label" for="rabais_offert">
+                    Rabais accordé (%)
+                    <span class="info-tip" data-tip="Pourcentage de réduction appliqué à la commande (0 à 100 %). Facteur n°1 du modèle.">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-rose">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    </span>
+                    <input id="rabais_offert" type="number" min="0" max="100" step="0.5" required />
+                  </div>
                 </div>
 
+                <!-- 7. Appels service client -->
                 <div class="field">
-                  <label for="appels_service_client">Appels service client <span class="hint">0 à 20</span></label>
-                  <input id="appels_service_client" type="number" min="0" max="20" step="1" required />
+                  <label class="field-label" for="appels_service_client">
+                    Appels service client
+                    <span class="info-tip" data-tip="Nombre de contacts enregistrés auprès du service client pour cette commande (0 à 20).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-cyan">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </span>
+                    <input id="appels_service_client" type="number" min="0" max="20" step="1" required />
+                  </div>
                 </div>
 
+                <!-- 8. Note client -->
                 <div class="field">
-                  <label for="note_client">Note client <span class="hint">1 à 5</span></label>
-                  <input id="note_client" type="number" min="1" max="5" step="1" required />
+                  <label class="field-label" for="note_client">
+                    Note client (1 à 5)
+                    <span class="info-tip" data-tip="Évaluation moyenne du client sur la plateforme (de 1 à 5 étoiles).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-amber">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </span>
+                    <input id="note_client" type="number" min="1" max="5" step="1" required />
+                  </div>
                 </div>
 
+                <!-- 9. Achats précédents -->
                 <div class="field">
-                  <label for="achats_precedents">Achats précédents <span class="hint">achats_precedents</span></label>
-                  <input id="achats_precedents" type="number" min="0" max="100" step="1" required />
+                  <label class="field-label" for="achats_precedents">
+                    Achats précédents
+                    <span class="info-tip" data-tip="Nombre de commandes déjà passées par ce client sur ShopExpress.">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-violet">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    </span>
+                    <input id="achats_precedents" type="number" min="0" max="100" step="1" required />
+                  </div>
                 </div>
 
+                <!-- 10. Genre -->
                 <div class="field">
-                  <label for="genre">Genre <span class="hint">genre</span></label>
-                  <select id="genre" required>
-                    <option value="F">Féminin (F)</option>
-                    <option value="M">Masculin (M)</option>
-                  </select>
+                  <label class="field-label" for="genre">
+                    Genre client
+                    <span class="info-tip" data-tip="Variable historique du jeu de données Original.csv (F ou M).">i</span>
+                  </label>
+                  <div class="input-box">
+                    <span class="field-icon fi-teal">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <select id="genre" required>
+                      <option value="F">Féminin (F)</option>
+                      <option value="M">Masculin (M)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
               <div id="error-banner" class="error-banner" role="alert"></div>
 
               <div class="form-actions">
-                <button id="reset-btn" type="button" class="btn btn-secondary">↻ Réinitialiser</button>
-                <button id="predict-btn" type="submit" class="btn btn-primary">✨ Prédire le risque de retard &rsaquo;</button>
+                <button id="reset-btn" type="button" class="btn btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  Réinitialiser
+                </button>
+                <button id="predict-btn" type="submit" class="btn btn-primary">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  <span>Prédire le risque de retard</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
               </div>
             </form>
           </div>
 
-          <!-- Panneau résultat -->
+          <!-- CARTE RÉSULTAT / DÉTAILS -->
           <div class="card">
             <div class="panel-tabs">
-              <button class="panel-tab active" data-tab="resultat" type="button">📊 Résultat</button>
-              <button class="panel-tab" data-tab="details" type="button">📄 Détails</button>
+              <button class="panel-tab active" data-tab="resultat" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Résultat
+              </button>
+              <button class="panel-tab" data-tab="details" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Détails
+              </button>
             </div>
 
             <div id="tab-resultat">
               <div class="gauge-wrap">
-                <svg class="gauge-svg" viewBox="0 0 200 115" aria-label="Jauge de risque de retard">
-                  <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" />
-                  <path id="gauge-fill" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                <svg class="gauge-svg" viewBox="0 0 200 116" aria-label="Jauge de risque de retard">
+                  <path id="gauge-bg" class="gauge-bg" d="M 22 100 A 78 78 0 0 1 178 100" />
+                  <path id="gauge-fill" class="gauge-fill" d="M 22 100 A 78 78 0 0 1 178 100" stroke-dasharray="245.04" stroke-dashoffset="245.04" />
                 </svg>
                 <div id="gauge-value" class="gauge-value">-- %</div>
-                <div class="gauge-sub">Risque de retard estimé</div>
+                <div class="gauge-sub">
+                  Risque de retard
+                  <span class="info-tip" data-tip="Probabilité estimée par le modèle MLflow. Au-dessus du seuil de 43,45 %, la commande est classée En retard.">i</span>
+                </div>
               </div>
 
-              <div id="alert-box" class="alert-box">
-                <strong id="alert-title">En attente d'analyse...</strong>
-                <p id="alert-desc">Cliquez sur « Prédire le risque de retard » pour interroger le modèle.</p>
+              <div id="alert-box" class="alert-box high">
+                <div class="alert-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                  <strong id="alert-title">Analyse en cours...</strong>
+                  <p id="alert-desc">Interrogation du modèle MLflow ShopExpress...</p>
+                </div>
               </div>
 
               <div class="reco-box">
-                <strong>💡 Recommandations</strong>
-                <ul id="reco-list">
-                  <li>Les recommandations apparaîtront ici après l'analyse.</li>
-                </ul>
+                <div class="reco-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                </div>
+                <div>
+                  <strong>Recommandations</strong>
+                  <ul id="reco-list">
+                    <li>Chargement des recommandations...</li>
+                  </ul>
+                </div>
               </div>
 
-              <button id="open-details-btn" type="button" class="details-btn">📄 Voir les facteurs influents &rsaquo;</button>
+              <button id="open-details-btn" type="button" class="details-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Voir les facteurs influents</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
 
             <div id="tab-details" style="display:none;">
               <div class="kv-list">
-                <div class="kv-row"><span>Décision</span><strong id="detail-label">-</strong></div>
-                <div class="kv-row"><span>Probabilité brute</span><strong id="detail-prob">-</strong></div>
-                <div class="kv-row"><span>Seuil métier appliqué</span><strong id="detail-threshold">-</strong></div>
-                <div class="kv-row"><span>Version du modèle</span><strong id="detail-version">-</strong></div>
-                <div class="kv-row"><span>Latence API</span><strong id="detail-latency">-</strong></div>
-                <div class="kv-row"><span>Résumé commande</span><strong id="detail-summary">-</strong></div>
+                <div class="kv-row"><span>Décision modèle</span><strong id="detail-label">-</strong></div>
+                <div class="kv-row"><span>Probabilité exacte</span><strong id="detail-prob">-</strong></div>
+                <div class="kv-row"><span>Seuil métier (rappel ≥ 85 %)</span><strong id="detail-threshold">-</strong></div>
+                <div class="kv-row"><span>Version MLflow</span><strong id="detail-version">-</strong></div>
+                <div class="kv-row"><span>Temps de réponse API</span><strong id="detail-latency">-</strong></div>
+                <div class="kv-row"><span>Résumé commande</span><strong id="detail-summary" style="text-align:right;max-width:60%;">-</strong></div>
               </div>
-              <strong style="display:block;font-size:0.9rem;margin-bottom:10px;">Facteurs les plus influents (SHAP)</strong>
+              <strong style="display:block;font-size:0.88rem;margin-bottom:10px;">Facteurs les plus influents (SHAP)</strong>
               <div id="shap-details-bars"></div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- VUE 2 : HISTORIQUE -->
-      <section id="view-historique" class="view">
-        <div class="page-header">
+    <!-- ================= VUE 2 : TABLEAU DE BORD ================= -->
+    <section id="view-dashboard" class="view">
+      <div class="content plain-top">
+        <div class="card-head" style="margin-bottom:18px;">
           <div>
-            <div class="breadcrumb">Accueil &rsaquo; Historique</div>
-            <h2>Historique <span>des prédictions</span></h2>
-            <p>Dernières commandes évaluées sur cet appareil.</p>
+            <h1 style="font-size:1.75rem;font-weight:800;">Tableau de bord <span style="color:var(--primary);">ShopExpress</span></h1>
+            <p style="color:var(--text-muted);margin-top:4px;">Vue d'ensemble en temps réel de votre session et de la solution IA déployée.</p>
           </div>
-          <button id="clear-history-btn" type="button" class="btn btn-secondary">🗑️ Effacer l'historique</button>
-        </div>
-
-        <div class="card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Heure</th>
-                <th>Entrepôt</th>
-                <th>Expédition</th>
-                <th>Rabais</th>
-                <th>Poids</th>
-                <th>Risque</th>
-                <th>Verdict</th>
-              </tr>
-            </thead>
-            <tbody id="history-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- VUE 3 : MODÈLE & PERFORMANCES -->
-      <section id="view-modele" class="view">
-        <div class="page-header">
-          <div>
-            <div class="breadcrumb">Accueil &rsaquo; Modèle &amp; Performances</div>
-            <h2>Carte du modèle <span>ShopExpress</span></h2>
-            <p>Métriques officielles mesurées sur le jeu de test (Jalon 2) et configuration déployée avec MLflow.</p>
+          <div class="preset-bar">
+            <button type="button" class="btn btn-secondary" data-jump="guide">Lire le guide</button>
+            <button type="button" class="btn btn-primary" data-jump="prediction">Nouvelle prédiction</button>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi"><span>Rappel retards (test)</span><strong id="kpi-recall">--</strong></div>
-          <div class="kpi"><span>F1-score retards (test)</span><strong id="kpi-f1">--</strong></div>
-          <div class="kpi"><span>ROC-AUC (test)</span><strong id="kpi-auc">--</strong></div>
-          <div class="kpi"><span>Seuil métier retenu</span><strong id="kpi-threshold">--</strong></div>
+          <div class="kpi">
+            <span>Prédictions testées</span>
+            <strong id="dash-count">0</strong>
+            <small>Enregistrées dans cette session</small>
+          </div>
+          <div class="kpi">
+            <span>Commandes à risque</span>
+            <strong id="dash-delayed">0 %</strong>
+            <small>Part prédite « En retard »</small>
+          </div>
+          <div class="kpi">
+            <span>Rappel modèle (test)</span>
+            <strong id="dash-recall">84,25 %</strong>
+            <small>Détection des vrais retards</small>
+          </div>
+          <div class="kpi">
+            <span>Statut du moteur IA</span>
+            <strong id="dash-source" style="color:var(--ok-accent);">MLFLOW</strong>
+            <small>Conteneur Docker / FastAPI</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-left">
+              <div class="card-head-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              </div>
+              <div>
+                <h2>Dernières analyses</h2>
+                <p>Les 5 prédictions les plus récentes de votre session.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" data-jump="historique">Tout voir</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Heure</th><th>Entrepôt</th><th>Expédition</th><th>Rabais</th><th>Poids</th><th>Risque</th><th>Verdict</th></tr>
+              </thead>
+              <tbody id="dash-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VUE 3 : ANALYSE DES DONNÉES ================= -->
+    <section id="view-analyse" class="view">
+      <div class="content plain-top">
+        <div class="card-head" style="margin-bottom:18px;">
+          <div>
+            <h1 style="font-size:1.75rem;font-weight:800;">Analyse des données <span style="color:var(--primary);">&amp; Modèle IA</span></h1>
+            <p style="color:var(--text-muted);margin-top:4px;">Performances officielles du Jalon 2 et contribution moyenne des variables (SHAP).</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span>Rappel retards (test)</span><strong id="kpi-recall">--</strong><small>Objectif métier ≥ 85 %</small></div>
+          <div class="kpi"><span>F1-score retards (test)</span><strong id="kpi-f1">--</strong><small>Équilibre précision / rappel</small></div>
+          <div class="kpi"><span>ROC-AUC (test)</span><strong id="kpi-auc">--</strong><small>Pouvoir discriminant global</small></div>
+          <div class="kpi"><span>Seuil métier retenu</span><strong id="kpi-threshold">--</strong><small>Calibré sur validation</small></div>
         </div>
 
         <div class="grid-predict">
           <div class="card">
             <div class="card-head">
-              <div class="card-head-icon">🧠</div>
-              <div>
-                <h3>Spécifications techniques</h3>
-                <p>Récupérées en direct depuis <code>GET /model-info</code></p>
+              <div class="card-head-left">
+                <div class="card-head-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15h4M7 11h10M7 7h6"/></svg>
+                </div>
+                <div>
+                  <h2>Fiche technique du modèle</h2>
+                  <p>Chargée en direct depuis <code>GET /model-info</code></p>
+                </div>
               </div>
             </div>
             <div class="kv-list">
-              <div class="kv-row"><span>Algorithme</span><strong id="meta-algo">-</strong></div>
+              <div class="kv-row"><span>Algorithme sélectionné</span><strong id="meta-algo">-</strong></div>
               <div class="kv-row"><span>Source de chargement</span><strong id="meta-source">-</strong></div>
               <div class="kv-row"><span>Jeu de données</span><strong id="meta-dataset">-</strong></div>
               <div class="kv-row"><span>Politique de seuil</span><strong id="meta-policy">-</strong></div>
-              <div class="kv-row"><span>Variables d'entrée</span><strong id="meta-features" style="text-align:right;max-width:65%;">-</strong></div>
+              <div class="kv-row"><span>Variables (français)</span><strong id="meta-features" style="text-align:right;max-width:62%;">-</strong></div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-head">
-              <div class="card-head-icon">📈</div>
-              <div>
-                <h3>Importance moyenne des variables (SHAP)</h3>
-                <p>Contribution moyenne à la probabilité de retard</p>
+              <div class="card-head-left">
+                <div class="card-head-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <div>
+                  <h2>Importance des variables (SHAP)</h2>
+                  <p>Variables qui influencent le plus le risque de retard</p>
+                </div>
               </div>
             </div>
             <div id="shap-model-bars"></div>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+
+    <!-- ================= VUE 4 : HISTORIQUE ================= -->
+    <section id="view-historique" class="view">
+      <div class="content plain-top">
+        <div class="card-head" style="margin-bottom:18px;">
+          <div>
+            <h1 style="font-size:1.75rem;font-weight:800;">Historique <span style="color:var(--primary);">des prédictions</span></h1>
+            <p style="color:var(--text-muted);margin-top:4px;">Suivi local de toutes les commandes analysées pendant votre session.</p>
+          </div>
+          <button id="clear-history-btn" type="button" class="btn btn-secondary">Effacer l'historique</button>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>Heure</th><th>Entrepôt</th><th>Expédition</th><th>Rabais</th><th>Poids</th><th>Risque</th><th>Verdict</th></tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VUE 5 : GUIDE D'UTILISATION (COMPLET & VISUEL) ================= -->
+    <section id="view-guide" class="view">
+      <div class="content plain-top">
+        <div class="card-head" style="margin-bottom:20px;">
+          <div>
+            <h1 style="font-size:1.8rem;font-weight:800;">Guide d'utilisation <span style="color:var(--primary);">ShopExpress</span></h1>
+            <p style="color:var(--text-muted);margin-top:4px;">Tout ce qu'il faut savoir pour utiliser l'application, comprendre les champs et interpréter les résultats.</p>
+          </div>
+          <div class="preset-bar">
+            <button type="button" class="btn btn-secondary" data-try-preset="faible">Essayer un cas À temps</button>
+            <button type="button" class="btn btn-primary" data-try-preset="eleve">Essayer un cas Risque élevé</button>
+          </div>
+        </div>
+
+        <!-- 4 étapes simples -->
+        <div class="guide-steps">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Saisir la commande</h3>
+            <p>Dans l'onglet <strong>Prédiction</strong>, remplissez les 10 informations de la commande ou cliquez sur un exemple rapide en haut du formulaire.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Lancer l'analyse IA</h3>
+            <p>Cliquez sur <strong>Prédire le risque de retard</strong>. L'application appelle l'API FastAPI (<code>POST /predict</code>) et le modèle MLflow en quelques millisecondes.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Lire la jauge</h3>
+            <p>La jauge affiche la probabilité de retard (0 à 100 %) ainsi que le délai estimé et la décision finale selon notre seuil métier (43,45 %).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <h3>Agir rapidement</h3>
+            <p>Appliquez les <strong>recommandations</strong> affichées (prévenir le client, prioriser l'envoi, vérifier le transporteur) et consultez l'onglet <strong>Détails</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Légende des 3 niveaux de risque -->
+        <div class="risk-legend-grid">
+          <div class="risk-card low">
+            <strong>Risque FAIBLE (&lt; 43,45 %) — Livraison à temps</strong>
+            <p>La probabilité de retard est sous le seuil d'alerte. La commande peut suivre le circuit d'expédition standard (livraison estimée : 1 – 2 jours).</p>
+          </div>
+          <div class="risk-card medium">
+            <strong>Risque MODÉRÉ (43,45 % à 69,9 %) — À surveiller</strong>
+            <p>La commande dépasse le seuil métier calibré pour capter ≥ 85 % des vrais retards. Il est conseillé de la placer sous suivi logistique (2 – 4 jours).</p>
+          </div>
+          <div class="risk-card high">
+            <strong>Risque ÉLEVÉ (≥ 70 %) — Action prioritaire</strong>
+            <p>Forte probabilité de retard. Prévenez proactivement le client, priorisez la préparation et vérifiez la disponibilité du transporteur (4 – 7 jours).</p>
+          </div>
+        </div>
+
+        <!-- Dictionnaire des 10 champs -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-head">
+            <div class="card-head-left">
+              <div class="card-head-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <div>
+                <h2>Signification des 10 champs de la commande</h2>
+                <p>Chaque champ correspond directement à une variable française utilisée par le modèle MLflow.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dict-grid">
+            <div class="dict-item">
+              <span class="field-icon fi-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></span>
+              <div><strong>Rabais accordé (%)<code>rabais_offert</code></strong><p>Facteur n°1 du modèle : un rabais élevé (&gt; 10 %) est fortement associé aux retards dans les données historiques.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l2 14H4L6 7z"/></svg></span>
+              <div><strong>Poids du colis (g)<code>poids_colis_g</code></strong><p>Facteur n°2 du modèle : poids en grammes (ex. 1 200 g à 6 000 g). Doit être strictement positif.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6"/></svg></span>
+              <div><strong>Appels service client<code>appels_service_client</code></strong><p>Nombre de contacts avec le support (0 à 20). Facteur n°3 dans l'explication SHAP.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/></svg></span>
+              <div><strong>Mode d'expédition<code>mode_expedition</code></strong><p>Transport utilisé : <strong>Avion</strong>, <strong>Route</strong> ou <strong>Bateau</strong>.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <div><strong>Entrepôt d'origine<code>bloc_entrepot</code></strong><p>Zone d'expédition dans l'entrepôt : blocs <strong>A, B, C, D</strong> ou <strong>F</strong>.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+              <div><strong>Importance du produit<code>importance_produit</code></strong><p>Priorité de l'article : <strong>faible</strong>, <strong>moyenne</strong> ou <strong>élevée</strong>.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></span>
+              <div><strong>Coût du produit ($)<code>cout_produit</code></strong><p>Prix de l'article en dollars (ex. 96 $ à 310 $ dans le jeu original).</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></span>
+              <div><strong>Achats précédents<code>achats_precedents</code></strong><p>Nombre de commandes antérieures du client (fidélité).</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+              <div><strong>Note client<code>note_client</code></strong><p>Satisfaction moyenne du client entre <strong>1</strong> et <strong>5</strong>.</p></div>
+            </div>
+            <div class="dict-item">
+              <span class="field-icon fi-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <div><strong>Genre client<code>genre</code></strong><p>Variable présente dans <code>Original.csv</code> (<strong>F</strong> ou <strong>M</strong>), à impact quasi nul selon SHAP.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note éthique & transparence -->
+        <div class="card">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div class="card-head-left">
+              <div class="card-head-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <h2>Transparence &amp; IA responsable</h2>
+                <p>Ce système fournit une aide à la décision, mais la décision logistique finale appartient toujours à l'équipe humaine.</p>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-secondary);">
+            Le modèle a été entraîné sur <code>Original.csv</code> (10 999 commandes, dont 59,7 % en retard) avec un seuil de <strong>43,45 %</strong> pour minimiser les retards manqués.
+            Aucune donnée personnelle identifiante (nom, adresse, courriel) n'est collectée ni journalisée par l'API.
+            Pour les tests techniques des endpoints REST, ouvrez <a href="/docs" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">la documentation interactive Swagger (/docs)</a>.
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="/static/app.js"></script>

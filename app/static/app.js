@@ -37,10 +37,8 @@ const PRESETS = {
   },
 };
 
-const HISTORY_KEY = "shopexpress_history_v1";
-const ARC_LENGTH = 251.2; // demi-cercle r=80 (pi * 80)
-
-let modelInfoCache = null;
+const HISTORY_KEY = "shopexpress_history_v2";
+const ARC_LENGTH = 245.04; // pi * 78
 
 function $(id) {
   return document.getElementById(id);
@@ -87,36 +85,57 @@ function riskClass(riskLevel) {
   return "low";
 }
 
-function riskColor(riskLevel) {
-  if (riskLevel === "Élevé") return "#ef4444";
-  if (riskLevel === "Modéré") return "#f59e0b";
-  return "#10b981";
+function riskStyle(riskLevel) {
+  if (riskLevel === "Élevé") {
+    return {
+      stroke: "var(--danger-accent)",
+      track: "var(--danger-track)",
+      eta: "4 – 7 jours",
+      desc: "Cette commande présente une forte probabilité d'arriver en retard selon notre modèle.",
+    };
+  }
+  if (riskLevel === "Modéré") {
+    return {
+      stroke: "var(--warn-accent)",
+      track: "var(--warn-track)",
+      eta: "2 – 4 jours",
+      desc: "Cette commande dépasse le seuil d'alerte (43,45 %) et mérite un suivi logistique attentif.",
+    };
+  }
+  return {
+    stroke: "var(--ok-accent)",
+    track: "var(--ok-track)",
+    eta: "1 – 2 jours",
+    desc: "Cette commande présente une faible probabilité de retard et devrait arriver à temps.",
+  };
 }
 
 function updateGauge(percent, riskLevel) {
   const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
   const offset = ARC_LENGTH * (1 - clamped / 100);
-  const arc = $("gauge-fill");
-  arc.style.strokeDasharray = `${ARC_LENGTH}`;
-  arc.style.strokeDashoffset = `${offset}`;
-  arc.style.stroke = riskColor(riskLevel);
-  $("gauge-value").textContent = `${clamped.toFixed(1).replace(".", ",")} %`;
+  const style = riskStyle(riskLevel);
+
+  const bg = $("gauge-bg");
+  const fill = $("gauge-fill");
+  bg.style.stroke = style.track;
+  fill.style.stroke = style.stroke;
+  fill.style.strokeDasharray = `${ARC_LENGTH}`;
+  fill.style.strokeDashoffset = `${offset}`;
+
+  $("gauge-value").textContent = `${Math.round(clamped * 10) / 10}`.replace(".", ",") + " %";
+  $("eta-window").textContent = style.eta;
 }
 
 function renderPrediction(data, payload, latencyMs) {
   updateGauge(data.delay_risk_percent, data.risk_level);
 
   const cls = riskClass(data.risk_level);
+  const style = riskStyle(data.risk_level);
   const alertBox = $("alert-box");
   alertBox.className = `alert-box ${cls}`;
 
-  const verdictText =
-    data.prediction === 1
-      ? `Verdict : En retard (probabilité ≥ ${(data.decision_threshold * 100).toFixed(2).replace(".", ",")} %).`
-      : `Verdict : Livraison à temps (probabilité < ${(data.decision_threshold * 100).toFixed(2).replace(".", ",")} %).`;
-
   $("alert-title").textContent = `Risque de retard : ${data.risk_level.toUpperCase()}`;
-  $("alert-desc").textContent = verdictText;
+  $("alert-desc").textContent = style.desc;
 
   const recoList = $("reco-list");
   recoList.innerHTML = "";
@@ -126,13 +145,12 @@ function renderPrediction(data, payload, latencyMs) {
     recoList.appendChild(li);
   });
 
-  // Onglet Détails
   $("detail-label").textContent = data.label;
   $("detail-prob").textContent = `${data.delay_risk_percent.toFixed(2).replace(".", ",")} % (${data.delay_probability})`;
   $("detail-threshold").textContent = `${(data.decision_threshold * 100).toFixed(2).replace(".", ",")} % (${data.decision_threshold})`;
   $("detail-version").textContent = `v${data.model_version}`;
   $("detail-latency").textContent = `${Math.round(latencyMs)} ms`;
-  $("detail-summary").textContent = `Entrepôt ${payload.bloc_entrepot} • ${payload.mode_expedition} • Rabais ${payload.rabais_offert} % • ${payload.poids_colis_g} g`;
+  $("detail-summary").textContent = `Bloc ${payload.bloc_entrepot} • ${payload.mode_expedition} • Rabais ${payload.rabais_offert} % • ${payload.poids_colis_g} g`;
 
   saveToHistory({
     time: new Date().toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
@@ -157,18 +175,15 @@ function loadHistory() {
 function saveToHistory(entry) {
   const list = loadHistory();
   list.unshift(entry);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-  renderHistoryTable();
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 40)));
+  renderHistoryTables();
 }
 
-function renderHistoryTable() {
-  const tbody = $("history-tbody");
-  const list = loadHistory();
+function buildRowsHtml(list) {
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune prédiction enregistrée pour le moment. Lancez une prédiction dans l'onglet Prédiction.</td></tr>`;
-    return;
+    return `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune prédiction enregistrée pour le moment.</td></tr>`;
   }
-  tbody.innerHTML = list
+  return list
     .map(
       (item) => `
       <tr>
@@ -184,6 +199,29 @@ function renderHistoryTable() {
     .join("");
 }
 
+function renderHistoryTables(filterText = "") {
+  const list = loadHistory();
+  const q = filterText.trim().toLowerCase();
+  const filtered = q
+    ? list.filter((it) =>
+        `${it.bloc_entrepot} ${it.mode_expedition} ${it.label} ${it.risk_level} ${it.rabais_offert} ${it.poids_colis_g}`
+          .toLowerCase()
+          .includes(q)
+      )
+    : list;
+
+  $("history-tbody").innerHTML = buildRowsHtml(filtered);
+  $("dash-recent-tbody").innerHTML = buildRowsHtml(list.slice(0, 5));
+
+  $("dash-count").textContent = String(list.length);
+  if (list.length) {
+    const delayed = list.filter((x) => x.label === "En retard").length;
+    $("dash-delayed").textContent = `${Math.round((delayed / list.length) * 100)} %`;
+  } else {
+    $("dash-delayed").textContent = "0 %";
+  }
+}
+
 function renderShapBars(containerId, items) {
   const container = $(containerId);
   if (!container) return;
@@ -194,7 +232,7 @@ function renderShapBars(containerId, items) {
   const maxVal = Math.max(...items.map((i) => i.importance), 0.001);
   container.innerHTML = items
     .map((item) => {
-      const pct = Math.max(4, Math.round((item.importance / maxVal) * 100));
+      const pct = Math.max(5, Math.round((item.importance / maxVal) * 100));
       return `
         <div class="shap-item">
           <div class="shap-label">
@@ -212,11 +250,15 @@ async function checkApiStatus() {
     const res = await fetch("/ready");
     if (!res.ok) throw new Error("API non prête");
     const ready = await res.json();
+    const src = String(ready.model_source || "mlflow").toUpperCase();
     $("status-dot").className = "dot online";
-    $("status-text").textContent = `API active • Modèle ${String(ready.model_source || "MLflow").toUpperCase()} v${ready.model_version}`;
+    $("status-text").textContent = `API active • ${src} v${ready.model_version}`;
+    $("dash-source").textContent = src;
+    $("notif-status").textContent = `Connecté au serveur FastAPI. Modèle ${ready.model_name} (v${ready.model_version}) chargé via ${src}.`;
   } catch {
     $("status-dot").className = "dot offline";
-    $("status-text").textContent = "API indisponible";
+    $("status-text").textContent = "API hors ligne";
+    $("notif-status").textContent = "Impossible de joindre l'endpoint /ready.";
   }
 }
 
@@ -225,10 +267,11 @@ async function loadModelInfo() {
     const res = await fetch("/model-info");
     if (!res.ok) return;
     const info = await res.json();
-    modelInfoCache = info;
-
     const m = info.test_metrics || {};
-    $("kpi-recall").textContent = m.recall_retard ? `${(m.recall_retard * 100).toFixed(2).replace(".", ",")} %` : "84,25 %";
+
+    const recallTxt = m.recall_retard ? `${(m.recall_retard * 100).toFixed(2).replace(".", ",")} %` : "84,25 %";
+    $("kpi-recall").textContent = recallTxt;
+    $("dash-recall").textContent = recallTxt;
     $("kpi-f1").textContent = m.f1_retard ? `${(m.f1_retard * 100).toFixed(2).replace(".", ",")} %` : "71,90 %";
     $("kpi-auc").textContent = m.roc_auc ? `${(m.roc_auc * 100).toFixed(2).replace(".", ",")} %` : "71,24 %";
     $("kpi-threshold").textContent = `${(info.decision_threshold * 100).toFixed(2).replace(".", ",")} %`;
@@ -252,7 +295,6 @@ async function submitPrediction(event) {
 
   const btn = $("predict-btn");
   btn.disabled = true;
-  btn.textContent = "Analyse en cours...";
 
   const payload = getFormPayload();
   const t0 = performance.now();
@@ -277,10 +319,9 @@ async function submitPrediction(event) {
 
     renderPrediction(body, payload, elapsed);
   } catch {
-    showError("Impossible de contacter l'API /predict. Vérifiez que le serveur tourne.");
+    showError("Impossible de contacter l'API /predict. Vérifiez que le conteneur ou serveur est actif.");
   } finally {
     btn.disabled = false;
-    btn.innerHTML = "✨ Prédire le risque de retard &rsaquo;";
   }
 }
 
@@ -291,6 +332,7 @@ function switchView(viewName) {
   if (target) target.classList.add("active");
   const nav = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
   if (nav) nav.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function switchResultTab(tabName) {
@@ -301,9 +343,25 @@ function switchResultTab(tabName) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Navigation
+  // Navigation latérale
   document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  // Boutons de saut rapide (Tableau de bord & promo sidebar)
+  document.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.jump));
+  });
+  $("promo-guide-btn").addEventListener("click", () => switchView("guide"));
+
+  // Boutons d'essai depuis le Guide d'utilisation
+  document.querySelectorAll("[data-try-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyPreset(btn.dataset.tryPreset);
+      switchView("prediction");
+      switchResultTab("resultat");
+      submitPrediction();
+    });
   });
 
   // Onglets Résultat / Détails
@@ -312,35 +370,50 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("open-details-btn").addEventListener("click", () => switchResultTab("details"));
 
-  // Presets
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
+  // Exemples rapides
+  document.querySelectorAll(".preset-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       applyPreset(btn.dataset.preset);
+      switchResultTab("resultat");
       submitPrediction();
     });
   });
 
   // Formulaire
   $("predict-form").addEventListener("submit", submitPrediction);
-  $("reset-btn").addEventListener("click", () => {
-    applyPreset("eleve");
-  });
+  $("reset-btn").addEventListener("click", () => applyPreset("eleve"));
 
-  // Historique
+  // Historique & recherche globale
   $("clear-history-btn").addEventListener("click", () => {
     localStorage.removeItem(HISTORY_KEY);
-    renderHistoryTable();
+    renderHistoryTables();
   });
+
+  $("global-search").addEventListener("input", (e) => {
+    const val = e.target.value.trim().toLowerCase();
+    if (val === "guide" || val === "aide") {
+      switchView("guide");
+      return;
+    }
+    renderHistoryTables(val);
+  });
+
+  // Notifications
+  $("bell-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("notif-popover").classList.toggle("open");
+  });
+  document.addEventListener("click", () => $("notif-popover").classList.remove("open"));
 
   // Thème clair / sombre
   $("theme-btn").addEventListener("click", () => {
     const isDark = document.body.classList.toggle("dark");
-    $("theme-btn").textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+    $("theme-label").textContent = isDark ? "Mode sombre" : "Mode clair";
   });
 
   // Initialisation
   applyPreset("eleve");
-  renderHistoryTable();
+  renderHistoryTables();
   checkApiStatus();
   loadModelInfo();
   submitPrediction();
