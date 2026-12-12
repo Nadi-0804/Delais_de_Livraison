@@ -122,8 +122,9 @@ def main() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / "images").mkdir(parents=True, exist_ok=True)
 
-    # Copier CSS et images
+    # Copier CSS, auth.js et images
     shutil.copy2(STATIC_SRC / "style.css", DOCS_DIR / "style.css")
+    shutil.copy2(STATIC_SRC / "auth.js", DOCS_DIR / "auth.js")
     for img in (STATIC_SRC / "images").iterdir():
         if img.is_file():
             shutil.copy2(img, DOCS_DIR / "images" / img.name)
@@ -138,6 +139,7 @@ def main() -> None:
     # Adapter index.html avec chemins relatifs pour GitHub Pages
     html = (STATIC_SRC / "index.html").read_text(encoding="utf-8")
     html = html.replace('href="/static/style.css"', 'href="./style.css"')
+    html = html.replace('src="/static/auth.js"', 'src="./auth.js"')
     html = html.replace('src="/static/app.js"', 'src="./app.js"')
     html = html.replace('src="/static/images/', 'src="./images/')
     html = html.replace(

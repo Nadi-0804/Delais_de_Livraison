@@ -87,7 +87,7 @@ function riskStyle(riskLevel) {
       stroke: "var(--warn-accent)",
       track: "var(--warn-track)",
       eta: "2 – 4 jours",
-      desc: "Cette commande dépasse le seuil d'alerte (43,45 %) et mérite un suivi logistique attentif.",
+      desc: "Cette commande dépasse le seuil d'alerte (44,06 %) et mérite un suivi logistique attentif.",
     };
   }
   return {

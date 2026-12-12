@@ -3,10 +3,250 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopExpress — Logistique intelligente</title>
+  <title>ShopExpress Radar — Prédiction des retards de livraison</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
+<body class="auth-locked">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("shopexpress_radar_session_v1") || sessionStorage.getItem("shopexpress_radar_session_v1")) {
+          document.body.classList.remove("auth-locked");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- ================= ÉCRAN CONNEXION / INSCRIPTION ================= -->
+  <div id="auth-screen" class="auth-screen" role="dialog" aria-modal="true" aria-label="Accès ShopExpress Radar">
+    <!-- Panneau gauche : vitrine logistique bleu nuit -->
+    <div class="auth-showcase">
+      <div class="auth-showcase-top">
+        <div class="auth-brand-row">
+          <div class="brand-logo auth-brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="auth-brand-title">Shop<span>Express</span> <em>Radar</em></div>
+            <span class="auth-brand-sub">Logistique intelligente • Plateforme IA</span>
+          </div>
+        </div>
+
+        <div class="auth-badge-pill">
+          <span class="auth-badge-dot"></span>
+          Modèle IA v2.0 • 7 variables sans fuite
+        </div>
+
+        <h1 class="auth-headline">Anticipez chaque retard <span>avant l'expédition.</span></h1>
+        <p class="auth-lead">
+          Connectez-vous à votre espace ShopExpress Radar pour évaluer le risque de retard de vos commandes dès leur prise en charge et agir proactivement.
+        </p>
+
+        <div class="auth-features">
+          <div class="auth-feat">
+            <span class="auth-feat-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div>
+              <strong>Détection proactive (84,04 % de rappel)</strong>
+              <span>Seuil métier calibré à 44,06 % pour limiter les retards manqués.</span>
+            </div>
+          </div>
+          <div class="auth-feat">
+            <span class="auth-feat-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+              <strong>IA responsable &amp; transparente</strong>
+              <span>Zéro fuite post-expédition, zéro biais de genre, facteurs explicables.</span>
+            </div>
+          </div>
+          <div class="auth-feat">
+            <span class="auth-feat-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <div>
+              <strong>Alertes &amp; recommandations immédiates</strong>
+              <span>Score Vert / Jaune / Rouge calculé en temps réel pour chaque colis.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-truck-card">
+        <img src="./images/sidebar-truck.jpg" alt="Flotte logistique ShopExpress Radar" />
+        <div class="auth-truck-caption">
+          <span>Réseau ShopExpress</span>
+          <strong>Entrepôts A, B, C, D &amp; F • Suivi prédictif</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panneau droit : formulaire Connexion / Inscription -->
+    <div class="auth-panel">
+      <div class="auth-panel-top">
+        <span class="auth-panel-tag">Portail sécurisé ShopExpress</span>
+        <button id="auth-theme-btn" class="theme-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="auth-theme-label">Mode clair</span>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Mode d'authentification">
+          <button class="auth-tab active" data-auth-tab="login" type="button" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Connexion
+          </button>
+          <button class="auth-tab" data-auth-tab="register" type="button" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            Inscription
+          </button>
+        </div>
+
+        <div id="auth-alert" class="auth-alert" role="alert"></div>
+
+        <!-- ONGLET CONNEXION -->
+        <form id="login-form" class="auth-form active" novalidate>
+          <div class="auth-form-head">
+            <h2>Bon retour sur Radar</h2>
+            <p>Entrez votre adresse courriel et votre mot de passe pour accéder à la plateforme.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="login-email">Adresse courriel</label>
+            <div class="auth-input-wrap">
+              <span class="field-icon fi-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input id="login-email" type="email" autocomplete="email" placeholder="prenom.nom@shopexpress.ca" required />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="login-password">Mot de passe</label>
+            <div class="auth-input-wrap">
+              <span class="field-icon fi-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Entrez votre mot de passe" required />
+              <button class="auth-eye-btn" type="button" data-toggle-pw="login-password" aria-label="Afficher le mot de passe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-options-row">
+            <label class="auth-check">
+              <input id="login-remember" type="checkbox" checked />
+              <span>Rester connecté</span>
+            </label>
+            <button class="auth-text-link" type="button" data-switch-auth="register">Nouveau compte &rsaquo;</button>
+          </div>
+
+          <button class="auth-submit" type="submit">
+            <span>Se connecter à ShopExpress Radar</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+
+          <p class="auth-footnote">
+            Pas encore de compte ? <button class="auth-text-link" type="button" data-switch-auth="register">Créer un accès maintenant</button>
+          </p>
+        </form>
+
+        <!-- ONGLET INSCRIPTION -->
+        <form id="register-form" class="auth-form" novalidate>
+          <div class="auth-form-head">
+            <h2>Créer un compte ShopExpress</h2>
+            <p>Créez votre profil utilisateur pour accéder au tableau de bord prédictif Radar.</p>
+          </div>
+
+          <div class="auth-grid-2">
+            <div class="auth-field">
+              <label for="reg-name">Nom complet</label>
+              <div class="auth-input-wrap">
+                <span class="field-icon fi-blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input id="reg-name" type="text" autocomplete="name" placeholder="Ex. : Nadia Gouroubera" required />
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label for="reg-role">Service / Rôle</label>
+              <div class="auth-input-wrap">
+                <span class="field-icon fi-violet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </span>
+                <select id="reg-role">
+                  <option value="Analyste logistique">Analyste logistique</option>
+                  <option value="Responsable expéditions">Responsable expéditions</option>
+                  <option value="Service à la clientèle">Service à la clientèle</option>
+                  <option value="Gestionnaire d'entrepôt">Gestionnaire d'entrepôt</option>
+                  <option value="Équipe IA / Data">Équipe IA / Data</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="reg-email">Adresse courriel</label>
+            <div class="auth-input-wrap">
+              <span class="field-icon fi-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input id="reg-email" type="email" autocomplete="email" placeholder="prenom.nom@shopexpress.ca" required />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="reg-password">Mot de passe <span class="auth-hint-inline">(6 caractères minimum)</span></label>
+            <div class="auth-input-wrap">
+              <span class="field-icon fi-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input id="reg-password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required />
+              <button class="auth-eye-btn" type="button" data-toggle-pw="reg-password" aria-label="Afficher le mot de passe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pw-strength" aria-live="polite">
+              <div class="pw-strength-bar"><span id="pw-strength-fill"></span></div>
+              <span id="pw-strength-text">Sécurité : —</span>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="reg-confirm">Confirmer le mot de passe</label>
+            <div class="auth-input-wrap">
+              <span class="field-icon fi-slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </span>
+              <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Répétez le mot de passe" required />
+            </div>
+          </div>
+
+          <button class="auth-submit" type="submit">
+            <span>Créer mon compte et accéder</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+
+          <p class="auth-footnote">
+            Vous avez déjà un compte ? <button class="auth-text-link" type="button" data-switch-auth="login">Se connecter</button>
+          </p>
+        </form>
+      </div>
+
+      <div class="auth-panel-bottom">
+        ShopExpress Radar • Équipe 04 (Nadia &amp; Aminata) • Collège la Cité
+      </div>
+    </div>
+  </div>
+
   <!-- ================= BARRE LATÉRALE ================= -->
   <aside class="sidebar">
     <div class="sidebar-top">
@@ -20,7 +260,7 @@
         </div>
         <div>
           <div class="brand-name">Shop<span>Express</span></div>
-          <span class="brand-sub">Logistique intelligente</span>
+          <span class="brand-sub">Radar • Logistique IA</span>
         </div>
       </div>
 
@@ -89,15 +329,34 @@
           <span class="bell-dot"></span>
         </button>
 
-        <div class="profile">
-          <div class="avatar">NR</div>
+        <button id="profile-btn" class="profile" type="button" aria-haspopup="true" aria-expanded="false" title="Profil utilisateur et déconnexion">
+          <div id="user-avatar" class="avatar">NR</div>
           <div class="profile-text">
-            <strong>Nadia &amp; Aminata</strong>
-            <span>Équipe 04 • Analystes</span>
+            <strong id="user-display-name">Nadia &amp; Aminata</strong>
+            <span id="user-display-role">Équipe 04 • Analystes</span>
           </div>
-        </div>
+          <svg class="profile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
     </header>
+
+    <div id="profile-popover" class="profile-popover" role="menu">
+      <div class="profile-pop-head">
+        <div id="pop-avatar" class="avatar">NR</div>
+        <div>
+          <strong id="pop-name">Nadia &amp; Aminata</strong>
+          <span id="pop-email">nadia@shopexpress.ca</span>
+        </div>
+      </div>
+      <div class="profile-pop-meta">
+        <span class="profile-role-badge" id="pop-role">Équipe 04 • Analystes</span>
+        <span class="profile-online-badge">● Connecté</span>
+      </div>
+      <button id="logout-btn" class="logout-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Se déconnecter
+      </button>
+    </div>
 
     <div id="notif-popover" class="notif-popover" role="status">
       <h4>État de la plateforme IA</h4>
@@ -649,6 +908,7 @@
     </section>
   </div>
 
+  <script src="./auth.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
