@@ -1,15 +1,60 @@
 /* ============================================================================
- * ShopExpress Radar — Portail d'authentification (Connexion / Inscription)
- * Fonctionne de manière identique en local (Docker/FastAPI) et sur GitHub Pages.
+ * ShopExpress Radar — Portail d'authentification & contrôle d'accès par rôle
+ * 3 profils métiers :
+ *   - client     (Service à la clientèle)       : Prédiction, Historique, Guide
+ *   - logistique (Équipe Logistique / Entrepôt) : Tableau de bord, Prédiction (+ Détails), Historique, Guide
+ *   - ia         (Équipe IA / Analyste)         : Accès complet (+ Analyse SHAP & API/GitHub)
  * ============================================================================ */
 
 (function () {
-  const USERS_KEY = "shopexpress_radar_users_v1";
+  const USERS_KEY = "shopexpress_radar_users_v2";
   const SESSION_KEY = "shopexpress_radar_session_v1";
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+  const ROLE_CONFIG = {
+    client: {
+      key: "client",
+      label: "Service à la clientèle",
+      shortLabel: "Vue Service client",
+      previewText: "Accès : Prédiction, Historique et Guide (vue simple orientée communication client).",
+      accessSummary: "Modules actifs : Prédiction, Historique et Guide d'utilisation.",
+      actionNote: "Priorité Service client : prévenez le client avant l'échéance prévue en cas de risque modéré ou élevé.",
+      allowedViews: ["prediction", "historique", "guide"],
+      defaultView: "prediction",
+    },
+    logistique: {
+      key: "logistique",
+      label: "Équipe Logistique / Entrepôt",
+      shortLabel: "Vue Logistique",
+      previewText: "Accès : Tableau de bord, Prédiction (+ Détails), Historique et Guide (suivi opérationnel).",
+      accessSummary: "Modules actifs : Tableau de bord, Prédiction (+ Détails), Historique et Guide.",
+      actionNote: "Priorité Entrepôt : priorisez la préparation des colis à risque élevé et confirmez le créneau transporteur.",
+      allowedViews: ["dashboard", "prediction", "historique", "guide"],
+      defaultView: "prediction",
+    },
+    ia: {
+      key: "ia",
+      label: "Équipe IA / Analyste",
+      shortLabel: "Accès complet IA",
+      previewText: "Accès complet : toutes les vues + Analyse des données (SHAP) et API technique.",
+      accessSummary: "Accès complet : toutes les vues, Analyse des données (SHAP) et API/Dépôt technique.",
+      actionNote: "Vue Analyste IA : surveillez la probabilité vs le seuil 44,06 % et explorez les facteurs SHAP.",
+      allowedViews: ["dashboard", "prediction", "analyse", "historique", "guide"],
+      defaultView: "prediction",
+    },
+  };
+
   function el(id) {
     return document.getElementById(id);
+  }
+
+  function resolveRoleKey(roleStr) {
+    const raw = String(roleStr || "").toLowerCase();
+    if (raw.includes("client")) return "client";
+    if (raw.includes("logist") || raw.includes("entrep") || raw.includes("expéd") || raw.includes("exped")) {
+      return "logistique";
+    }
+    return "ia";
   }
 
   async function hashPassword(password) {
@@ -21,7 +66,6 @@
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("");
     }
-    // Fallback déterministe si contexte non-HTTPS
     let h1 = 0xdeadbeef;
     let h2 = 0x41c6ce57;
     for (let i = 0; i < salted.length; i++) {
@@ -37,7 +81,10 @@
   function loadUsers() {
     try {
       const raw = localStorage.getItem(USERS_KEY);
-      return raw ? JSON.parse(raw) : [];
+      if (raw) return JSON.parse(raw);
+      // Migration douce depuis v1 si présent
+      const legacy = localStorage.getItem("shopexpress_radar_users_v1");
+      return legacy ? JSON.parse(legacy) : [];
     } catch {
       return [];
     }
@@ -53,13 +100,25 @@
       {
         name: "Nadia Rachelle Gouroubera",
         email: "nadia@shopexpress.ca",
-        role: "Analyste IA • Équipe 04",
+        role: "Équipe IA / Analyste",
         rawPassword: "ShopExpress2026",
       },
       {
         name: "Sokhna Aminata Mbacké",
         email: "aminata@shopexpress.ca",
-        role: "Analyste Données • Équipe 04",
+        role: "Équipe IA / Analyste",
+        rawPassword: "ShopExpress2026",
+      },
+      {
+        name: "Marc Tremblay",
+        email: "logistique@shopexpress.ca",
+        role: "Équipe Logistique / Entrepôt",
+        rawPassword: "ShopExpress2026",
+      },
+      {
+        name: "Sophie Gagnon",
+        email: "serviceclient@shopexpress.ca",
+        role: "Service à la clientèle",
         rawPassword: "ShopExpress2026",
       },
     ];
@@ -72,6 +131,7 @@
           name: acc.name,
           email: acc.email,
           role: acc.role,
+          roleKey: resolveRoleKey(acc.role),
           passwordHash: await hashPassword(acc.rawPassword),
           createdAt: new Date().toISOString(),
         });
@@ -91,10 +151,13 @@
   }
 
   function setSession(user, remember) {
+    const roleKey = user.roleKey || resolveRoleKey(user.role);
+    const cfg = ROLE_CONFIG[roleKey] || ROLE_CONFIG.ia;
     const payload = JSON.stringify({
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: cfg.label,
+      roleKey: cfg.key,
       loggedInAt: new Date().toISOString(),
     });
     localStorage.removeItem(SESSION_KEY);
@@ -120,17 +183,72 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  function applyRolePermissions(session) {
+    const roleKey = session ? session.roleKey || resolveRoleKey(session.role) : "ia";
+    const cfg = ROLE_CONFIG[roleKey] || ROLE_CONFIG.ia;
+
+    // 1. Afficher / masquer tous les éléments déclarés avec data-roles
+    document.querySelectorAll("[data-roles]").forEach((node) => {
+      const allowed = (node.dataset.roles || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const canSee = allowed.includes(roleKey);
+      node.classList.toggle("role-hidden", !canSee);
+    });
+
+    // 2. Ajuster les onglets du panneau Résultat / Détails (1 colonne si Service client)
+    const tabsWrap = el("result-panel-tabs");
+    if (tabsWrap) {
+      tabsWrap.classList.toggle("single-tab", roleKey === "client");
+    }
+    if (roleKey === "client") {
+      // S'assurer que l'onglet Résultat est affiché et Détails masqué
+      document.querySelectorAll(".panel-tab").forEach((b) => b.classList.remove("active"));
+      const resTab = document.querySelector('.panel-tab[data-tab="resultat"]');
+      if (resTab) resTab.classList.add("active");
+      if (el("tab-resultat")) el("tab-resultat").style.display = "block";
+      if (el("tab-details")) el("tab-details").style.display = "none";
+    }
+
+    // 3. Mettre à jour le badge de rôle dans la barre latérale et le bandeau d'action
+    const sidePill = el("sidebar-role-pill");
+    if (sidePill) {
+      sidePill.className = `sidebar-role-pill role-${roleKey}`;
+    }
+    if (el("sidebar-role-label")) el("sidebar-role-label").textContent = cfg.shortLabel;
+    if (el("pop-access-summary")) el("pop-access-summary").textContent = cfg.accessSummary;
+    if (el("role-action-note")) el("role-action-note").textContent = cfg.actionNote;
+
+    // 4. Vérifier que la vue active est autorisée pour ce rôle, sinon revenir sur Prédiction
+    const activeViewEl = document.querySelector(".view.active");
+    const activeViewName = activeViewEl ? activeViewEl.id.replace("view-", "") : "prediction";
+    if (!cfg.allowedViews.includes(activeViewName)) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
+      const fallbackView = el(`view-${cfg.defaultView}`);
+      if (fallbackView) fallbackView.classList.add("active");
+      const fallbackNav = document.querySelector(`.nav-btn[data-view="${cfg.defaultView}"]`);
+      if (fallbackNav) fallbackNav.classList.add("active");
+    }
+  }
+
   function applyUserProfile(session) {
     if (!session) return;
+    const roleKey = session.roleKey || resolveRoleKey(session.role);
+    const cfg = ROLE_CONFIG[roleKey] || ROLE_CONFIG.ia;
     const initials = computeInitials(session.name);
+
     if (el("user-avatar")) el("user-avatar").textContent = initials;
     if (el("user-display-name")) el("user-display-name").textContent = session.name;
-    if (el("user-display-role")) el("user-display-role").textContent = session.role || "Équipe ShopExpress";
+    if (el("user-display-role")) el("user-display-role").textContent = cfg.label;
 
     if (el("pop-avatar")) el("pop-avatar").textContent = initials;
     if (el("pop-name")) el("pop-name").textContent = session.name;
     if (el("pop-email")) el("pop-email").textContent = session.email;
-    if (el("pop-role")) el("pop-role").textContent = session.role || "Équipe ShopExpress";
+    if (el("pop-role")) el("pop-role").textContent = cfg.label;
+
+    applyRolePermissions(session);
   }
 
   function showAuthAlert(message, type) {
@@ -147,6 +265,14 @@
     box.className = "auth-alert";
   }
 
+  function updateRolePreview() {
+    const sel = el("reg-role");
+    const desc = el("reg-role-desc");
+    if (!sel || !desc) return;
+    const cfg = ROLE_CONFIG[resolveRoleKey(sel.value)] || ROLE_CONFIG.client;
+    desc.textContent = cfg.previewText;
+  }
+
   function switchAuthTab(tabName) {
     clearAuthAlert();
     document.querySelectorAll(".auth-tab").forEach((btn) => {
@@ -156,6 +282,7 @@
     });
     if (el("login-form")) el("login-form").classList.toggle("active", tabName === "login");
     if (el("register-form")) el("register-form").classList.toggle("active", tabName === "register");
+    if (tabName === "register") updateRolePreview();
 
     const focusTarget = tabName === "login" ? el("login-email") : el("reg-name");
     if (focusTarget) setTimeout(() => focusTarget.focus(), 40);
@@ -225,8 +352,8 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     await ensureDefaultAccounts();
+    updateRolePreview();
 
-    // Restaurer session existante ou garder le portail verrouillé
     const existingSession = getSession();
     if (existingSession) {
       unlockApp(existingSession);
@@ -234,7 +361,10 @@
       document.body.classList.add("auth-locked");
     }
 
-    // Changement d'onglet Connexion / Inscription
+    if (el("reg-role")) {
+      el("reg-role").addEventListener("change", updateRolePreview);
+    }
+
     document.querySelectorAll(".auth-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
     });
@@ -242,7 +372,6 @@
       btn.addEventListener("click", () => switchAuthTab(btn.dataset.switchAuth));
     });
 
-    // Afficher / masquer mot de passe
     document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const input = el(btn.dataset.togglePw);
@@ -253,12 +382,10 @@
       });
     });
 
-    // Indicateur de force du mot de passe à l'inscription
     if (el("reg-password")) {
       el("reg-password").addEventListener("input", (e) => updatePasswordStrength(e.target.value));
     }
 
-    // Synchronisation du thème sur le portail Auth
     if (el("auth-theme-btn")) {
       el("auth-theme-btn").addEventListener("click", () => {
         document.body.classList.toggle("dark");
@@ -269,7 +396,6 @@
       el("theme-btn").addEventListener("click", () => setTimeout(syncThemeLabels, 0));
     }
 
-    // Soumission CONNEXION
     if (el("login-form")) {
       el("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -309,14 +435,14 @@
       });
     }
 
-    // Soumission INSCRIPTION
     if (el("register-form")) {
       el("register-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAuthAlert();
 
         const name = (el("reg-name").value || "").trim();
-        const role = el("reg-role") ? el("reg-role").value : "Analyste logistique";
+        const role = el("reg-role") ? el("reg-role").value : "Service à la clientèle";
+        const roleKey = resolveRoleKey(role);
         const email = (el("reg-email").value || "").trim().toLowerCase();
         const password = el("reg-password").value || "";
         const confirm = el("reg-confirm").value || "";
@@ -351,7 +477,8 @@
         const newUser = {
           name,
           email,
-          role,
+          role: ROLE_CONFIG[roleKey].label,
+          roleKey,
           passwordHash: await hashPassword(password),
           createdAt: new Date().toISOString(),
         };
@@ -361,11 +488,11 @@
         setSession(newUser, true);
         el("register-form").reset();
         updatePasswordStrength("");
+        updateRolePreview();
         unlockApp(getSession());
       });
     }
 
-    // Menu profil & Déconnexion dans l'application
     const profileBtn = el("profile-btn");
     const profilePop = el("profile-popover");
     if (profileBtn && profilePop) {
