@@ -632,7 +632,7 @@
 
               <button id="open-details-btn" type="button" class="details-btn" data-roles="logistique,ia">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>Voir les facteurs influents</span>
+                <span>Voir les détails de cette prédiction</span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
             </div>
@@ -642,72 +642,210 @@
                 <div class="kv-row"><span>Décision modèle</span><strong id="detail-label">-</strong></div>
                 <div class="kv-row"><span>Probabilité exacte</span><strong id="detail-prob">-</strong></div>
                 <div class="kv-row"><span>Seuil métier (rappel ≥ 85 %)</span><strong id="detail-threshold">-</strong></div>
+                <div class="kv-row"><span>Écart par rapport au seuil</span><strong id="detail-margin">-</strong></div>
                 <div class="kv-row"><span>Version MLflow</span><strong id="detail-version">-</strong></div>
-                <div class="kv-row"><span>Temps de réponse API</span><strong id="detail-latency">-</strong></div>
+                <div class="kv-row"><span>Temps de réponse</span><strong id="detail-latency">-</strong></div>
                 <div class="kv-row"><span>Résumé commande</span><strong id="detail-summary" style="text-align:right;max-width:60%;">-</strong></div>
               </div>
-              <strong style="display:block;font-size:0.88rem;margin-bottom:10px;">Facteurs les plus influents (SHAP)</strong>
-              <div id="shap-details-bars"></div>
+              <div class="detail-note-box">
+                <strong>Lecture rapide :</strong> toute probabilité supérieure à <strong>44,06 %</strong> déclenche une alerte « En retard » afin de capter un maximum de vrais retards dès l'expédition.
+              </div>
+              <button type="button" class="details-btn" data-jump="analyse" data-roles="ia" style="margin-top:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Voir l'importance globale (SHAP) dans Analyse</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= VUE 2 : TABLEAU DE BORD ================= -->
+    <!-- ================= VUE 2 : TABLEAU DE BORD OPÉRATIONNEL ================= -->
     <section id="view-dashboard" class="view">
       <div class="content plain-top">
         <div class="card-head" style="margin-bottom:18px;">
           <div>
-            <h1 style="font-size:1.75rem;font-weight:800;">Tableau de bord <span style="color:var(--primary);">ShopExpress</span></h1>
-            <p style="color:var(--text-muted);margin-top:4px;">Vue d'ensemble en temps réel de votre session et de la solution IA déployée.</p>
+            <h1 style="font-size:1.75rem;font-weight:800;">Tableau de bord <span style="color:var(--primary);">Opérations ShopExpress</span></h1>
+            <p style="color:var(--text-muted);margin-top:4px;">Suivi logistique des expéditions (10 999 commandes historiques) et alertes en temps réel de votre session.</p>
           </div>
           <div class="preset-bar">
             <button type="button" class="btn btn-secondary" data-jump="guide">Lire le guide</button>
-            <button type="button" class="btn btn-primary" data-jump="prediction">Nouvelle prédiction</button>
+            <button type="button" class="btn btn-primary" data-jump="prediction">+ Analyser une commande</button>
           </div>
         </div>
 
+        <!-- 4 KPI opérationnels réalistes -->
         <div class="kpi-grid">
-          <div class="kpi">
-            <span>Prédictions testées</span>
+          <div class="kpi kpi-accent-blue">
+            <div class="kpi-top">
+              <span>Volume historique suivi</span>
+              <span class="kpi-badge-ico fi-blue">📦</span>
+            </div>
+            <strong>10 999</strong>
+            <small>6 563 en retard • 4 436 à temps</small>
+          </div>
+          <div class="kpi kpi-accent-red">
+            <div class="kpi-top">
+              <span>Taux de retard observé</span>
+              <span class="kpi-badge-ico fi-rose">⚠️</span>
+            </div>
+            <strong style="color:var(--danger-accent);">59,7 %</strong>
+            <small>Sur le réseau d'entrepôts ShopExpress</small>
+          </div>
+          <div class="kpi kpi-accent-amber">
+            <div class="kpi-top">
+              <span>Session en cours</span>
+              <span class="kpi-badge-ico fi-amber">⚡</span>
+            </div>
             <strong id="dash-count">0</strong>
-            <small>Enregistrées dans cette session</small>
+            <small><span id="dash-delayed">0 %</span> classées « En retard » en direct</small>
           </div>
-          <div class="kpi">
-            <span>Commandes à risque</span>
-            <strong id="dash-delayed">0 %</strong>
-            <small>Part prédite « En retard »</small>
-          </div>
-          <div class="kpi">
-            <span>Rappel modèle (test)</span>
-            <strong id="dash-recall">84,04 %</strong>
-            <small>Détection des vrais retards</small>
-          </div>
-          <div class="kpi">
-            <span>Statut du moteur IA</span>
-            <strong id="dash-source" style="color:var(--ok-accent);">MLFLOW</strong>
-            <small>Conteneur Docker / FastAPI</small>
+          <div class="kpi kpi-accent-green">
+            <div class="kpi-top">
+              <span>Couverture Radar IA</span>
+              <span class="kpi-badge-ico fi-teal">✓</span>
+            </div>
+            <strong id="dash-recall" style="color:var(--ok-accent);">84,04 %</strong>
+            <small>Rappel retards • Moteur <span id="dash-source">MLFLOW</span></small>
           </div>
         </div>
 
-        <div class="card">
+        <!-- 2 panneaux visuels : Réseau logistique réel + Surveillance live de la session -->
+        <div class="dash-grid-2">
+          <!-- Panneau gauche : Entrepôts & Modes (données réelles Original.csv) -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:12px;">
+              <div class="card-head-left">
+                <div class="card-head-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                </div>
+                <div>
+                  <h2>Performance par entrepôt &amp; transport</h2>
+                  <p>Taux de retard réel observé sur les 10 999 commandes ShopExpress</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-section-label">Retards par bloc d'entrepôt</div>
+            <div class="dash-bars">
+              <div class="dash-bar-row">
+                <div class="dash-bar-meta"><strong>Bloc F <span class="dash-tag-busy">Principal • 3 666 cmd</span></strong><span>59,8 %</span></div>
+                <div class="dash-bar-track"><div class="dash-bar-fill fill-primary" style="width:59.8%;"></div></div>
+              </div>
+              <div class="dash-bar-row">
+                <div class="dash-bar-meta"><strong>Bloc B <span class="dash-sub-meta">1 833 cmd</span></strong><span>60,2 %</span></div>
+                <div class="dash-bar-track"><div class="dash-bar-fill fill-warn" style="width:60.2%;"></div></div>
+              </div>
+              <div class="dash-bar-row">
+                <div class="dash-bar-meta"><strong>Bloc D <span class="dash-sub-meta">1 834 cmd</span></strong><span>59,8 %</span></div>
+                <div class="dash-bar-track"><div class="dash-bar-fill fill-primary" style="width:59.8%;"></div></div>
+              </div>
+              <div class="dash-bar-row">
+                <div class="dash-bar-meta"><strong>Bloc C <span class="dash-sub-meta">1 833 cmd</span></strong><span>59,7 %</span></div>
+                <div class="dash-bar-track"><div class="dash-bar-fill fill-primary" style="width:59.7%;"></div></div>
+              </div>
+              <div class="dash-bar-row">
+                <div class="dash-bar-meta"><strong>Bloc A <span class="dash-sub-meta">1 833 cmd</span></strong><span>58,6 %</span></div>
+                <div class="dash-bar-track"><div class="dash-bar-fill fill-ok" style="width:58.6%;"></div></div>
+              </div>
+            </div>
+
+            <div class="dash-section-label" style="margin-top:14px;">Répartition par mode d'expédition</div>
+            <div class="dash-modes-row">
+              <div class="dash-mode-pill">
+                <span class="dash-mode-name">🚢 Bateau</span>
+                <strong>59,8 % retards</strong>
+                <small>7 462 cmd (67,8 %)</small>
+              </div>
+              <div class="dash-mode-pill">
+                <span class="dash-mode-name">✈️ Avion</span>
+                <strong>60,2 % retards</strong>
+                <small>1 777 cmd (16,2 %)</small>
+              </div>
+              <div class="dash-mode-pill">
+                <span class="dash-mode-name">🚚 Route</span>
+                <strong>58,8 % retards</strong>
+                <small>1 760 cmd (16,0 %)</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panneau droit : Surveillance en direct de la session (Donut dynamique + signaux) -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:12px;">
+              <div class="card-head-left">
+                <div class="card-head-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+                </div>
+                <div>
+                  <h2>Alertes de la session en direct</h2>
+                  <p>Répartition dynamique des commandes évaluées aujourd'hui</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-donut-wrap">
+              <svg class="dash-donut-svg" viewBox="0 0 140 140" aria-label="Répartition des risques de la session">
+                <circle cx="70" cy="70" r="52" fill="none" stroke="var(--border)" stroke-width="18"></circle>
+                <circle id="donut-high" cx="70" cy="70" r="52" fill="none" stroke="var(--danger-accent)" stroke-width="18" stroke-dasharray="0 326.73" stroke-dashoffset="0" transform="rotate(-90 70 70)"></circle>
+                <circle id="donut-med" cx="70" cy="70" r="52" fill="none" stroke="var(--warn-accent)" stroke-width="18" stroke-dasharray="0 326.73" stroke-dashoffset="0" transform="rotate(-90 70 70)"></circle>
+                <circle id="donut-low" cx="70" cy="70" r="52" fill="none" stroke="var(--ok-accent)" stroke-width="18" stroke-dasharray="0 326.73" stroke-dashoffset="0" transform="rotate(-90 70 70)"></circle>
+                <text id="donut-total" x="70" y="67" text-anchor="middle" class="donut-num">0</text>
+                <text x="70" y="84" text-anchor="middle" class="donut-lbl">analysées</text>
+              </svg>
+
+              <div class="dash-risk-legend">
+                <div class="dash-risk-item high">
+                  <span class="chip-dot red"></span>
+                  <div><strong>Risque élevé (≥ 70 %)</strong><small>Action immédiate</small></div>
+                  <strong id="dash-high-count" class="dash-risk-num">0</strong>
+                </div>
+                <div class="dash-risk-item medium">
+                  <span class="chip-dot amber"></span>
+                  <div><strong>Risque modéré (44 – 70 %)</strong><small>Suivi logistique</small></div>
+                  <strong id="dash-med-count" class="dash-risk-num">0</strong>
+                </div>
+                <div class="dash-risk-item low">
+                  <span class="chip-dot green"></span>
+                  <div><strong>À temps (&lt; 44,06 %)</strong><small>Expédition normale</small></div>
+                  <strong id="dash-low-count" class="dash-risk-num">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-insights-box">
+              <div class="dash-section-label" style="margin-bottom:6px;">Zones critiques identifiées dans l'historique</div>
+              <div class="dash-insight-row">
+                <span class="badge high">Rabais &gt; 10 %</span>
+                <span><strong>100 %</strong> de retards (2 647 cmd) vs <strong>46,9 %</strong> si rabais ≤ 10 %</span>
+              </div>
+              <div class="dash-insight-row">
+                <span class="badge medium">Poids &lt; 4 kg</span>
+                <span><strong>79,2 %</strong> de retards sur colis légers vs <strong>43,2 %</strong> si &gt; 4 kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- File d'actions prioritaires -->
+        <div class="card" style="margin-top:18px;">
           <div class="card-head">
             <div class="card-head-left">
               <div class="card-head-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
               </div>
               <div>
-                <h2>Dernières analyses</h2>
-                <p>Les 5 prédictions les plus récentes de votre session.</p>
+                <h2>File de suivi prioritaire</h2>
+                <p>Les 5 dernières commandes évaluées et l'action opérationnelle conseillée.</p>
               </div>
             </div>
-            <button type="button" class="btn btn-secondary" data-jump="historique">Tout voir</button>
+            <button type="button" class="btn btn-secondary" data-jump="historique">Voir tout l'historique</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Heure</th><th>Entrepôt</th><th>Expédition</th><th>Rabais</th><th>Poids</th><th>Risque</th><th>Verdict</th></tr>
+                <tr><th>Heure</th><th>Entrepôt</th><th>Expédition</th><th>Rabais</th><th>Poids</th><th>Risque</th><th>Action conseillée</th></tr>
               </thead>
               <tbody id="dash-recent-tbody"></tbody>
             </table>

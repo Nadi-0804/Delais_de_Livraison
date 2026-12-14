@@ -205,6 +205,13 @@ function renderPrediction(data, payload, latencyMs) {
   $("detail-label").textContent = data.label;
   $("detail-prob").textContent = `${data.delay_risk_percent.toFixed(2).replace(".", ",")} % (${data.delay_probability})`;
   $("detail-threshold").textContent = `${(data.decision_threshold * 100).toFixed(2).replace(".", ",")} % (${data.decision_threshold})`;
+  const marginEl = $("detail-margin");
+  if (marginEl) {
+    const diffPts = data.delay_risk_percent - data.decision_threshold * 100;
+    const sign = diffPts >= 0 ? "+" : "−";
+    marginEl.textContent = `${sign}${Math.abs(diffPts).toFixed(2).replace(".", ",")} pts (${diffPts >= 0 ? "au-dessus du seuil" : "sous le seuil"})`;
+    marginEl.style.color = diffPts >= 0 ? "var(--danger-text)" : "var(--ok-text)";
+  }
   $("detail-version").textContent = `v${data.model_version} (embarqué)`;
   $("detail-latency").textContent = `${Math.max(1, Math.round(latencyMs))} ms`;
   $("detail-summary").textContent = `Bloc ${payload.bloc_entrepot} • ${payload.mode_expedition} • Rabais ${payload.rabais_offert} % • ${payload.poids_colis_g} g`;
@@ -256,6 +263,62 @@ function buildRowsHtml(list) {
     .join("");
 }
 
+function actionBadgeForRisk(riskLevel) {
+  if (riskLevel === "Élevé") return `<span class="badge high">Prioriser &amp; prévenir</span>`;
+  if (riskLevel === "Modéré") return `<span class="badge medium">Suivi transporteur</span>`;
+  return `<span class="badge low">Circuit standard</span>`;
+}
+
+function buildDashRowsHtml(list) {
+  if (!list.length) {
+    return `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune commande évaluée dans cette session pour le moment.</td></tr>`;
+  }
+  return list
+    .map(
+      (item) => `
+      <tr>
+        <td>${item.time}</td>
+        <td>Bloc ${item.bloc_entrepot}</td>
+        <td>${item.mode_expedition}</td>
+        <td>${item.rabais_offert} %</td>
+        <td>${item.poids_colis_g} g</td>
+        <td><strong>${Number(item.delay_risk_percent).toFixed(1).replace(".", ",")} %</strong></td>
+        <td>${actionBadgeForRisk(item.risk_level)}</td>
+      </tr>`
+    )
+    .join("");
+}
+
+function updateDashboardDonut(list) {
+  const high = list.filter((x) => x.risk_level === "Élevé").length;
+  const med = list.filter((x) => x.risk_level === "Modéré").length;
+  const low = list.filter((x) => x.risk_level !== "Élevé" && x.risk_level !== "Modéré").length;
+  const total = list.length;
+
+  if ($("dash-high-count")) $("dash-high-count").textContent = String(high);
+  if ($("dash-med-count")) $("dash-med-count").textContent = String(med);
+  if ($("dash-low-count")) $("dash-low-count").textContent = String(low);
+  if ($("donut-total")) $("donut-total").textContent = String(total);
+
+  const C = 326.73; // 2 * pi * 52
+  const segHigh = total ? (high / total) * C : 0;
+  const segMed = total ? (med / total) * C : 0;
+  const segLow = total ? (low / total) * C : 0;
+
+  if ($("donut-high")) {
+    $("donut-high").setAttribute("stroke-dasharray", `${segHigh.toFixed(2)} ${C}`);
+    $("donut-high").setAttribute("stroke-dashoffset", "0");
+  }
+  if ($("donut-med")) {
+    $("donut-med").setAttribute("stroke-dasharray", `${segMed.toFixed(2)} ${C}`);
+    $("donut-med").setAttribute("stroke-dashoffset", `${(-segHigh).toFixed(2)}`);
+  }
+  if ($("donut-low")) {
+    $("donut-low").setAttribute("stroke-dasharray", `${segLow.toFixed(2)} ${C}`);
+    $("donut-low").setAttribute("stroke-dashoffset", `${(-(segHigh + segMed)).toFixed(2)}`);
+  }
+}
+
 function renderHistoryTables(filterText = "") {
   const list = loadHistory();
   const q = filterText.trim().toLowerCase();
@@ -268,7 +331,7 @@ function renderHistoryTables(filterText = "") {
     : list;
 
   $("history-tbody").innerHTML = buildRowsHtml(filtered);
-  $("dash-recent-tbody").innerHTML = buildRowsHtml(list.slice(0, 5));
+  $("dash-recent-tbody").innerHTML = buildDashRowsHtml(list.slice(0, 5));
 
   $("dash-count").textContent = String(list.length);
   if (list.length) {
@@ -277,6 +340,7 @@ function renderHistoryTables(filterText = "") {
   } else {
     $("dash-delayed").textContent = "0 %";
   }
+  updateDashboardDonut(list);
 }
 
 function renderShapBars(containerId, items) {
@@ -327,7 +391,6 @@ async function initEmbeddedModel() {
     $("meta-policy").textContent = MODEL_WEIGHTS.threshold_policy;
     $("meta-features").textContent = MODEL_WEIGHTS.features.join(", ");
 
-    renderShapBars("shap-details-bars", MODEL_WEIGHTS.top_shap_features);
     renderShapBars("shap-model-bars", MODEL_WEIGHTS.top_shap_features);
 
     submitPrediction();
