@@ -1362,12 +1362,33 @@ th {
 }
 
 @media (max-width: 820px) {
-  body { flex-direction: column; }
+  body { flex-direction: column; overflow-x: hidden; }
   .sidebar { width: 100%; height: auto; position: static; }
+  .sidebar-top { padding: 12px 14px 12px; }
+  .brand { padding: 0 2px 10px; }
+  .sidebar-role-pill { margin: 0 0 10px; }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .nav-btn { width: auto; padding: 7px 11px; font-size: 0.8rem; gap: 6px; }
   .sidebar-truck-wrap, .sidebar-promo { display: none; }
+  .topbar { padding: 8px 14px; gap: 8px; }
+  .search-box { display: none; }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 8px; }
+  .api-chip { font-size: 0.72rem; padding: 4px 9px; }
+  .profile-text strong { font-size: 0.8rem; }
+  .hero-banner { min-height: auto; padding: 14px 16px 26px; }
+  .hero-text h1 { font-size: 1.38rem; }
+  .content { padding: 0 14px 20px; }
+  .card { padding: 15px 14px; }
   .form-grid, .dict-grid, .guide-steps, .kpi-grid { grid-template-columns: 1fr; }
-  .hero-banner, .content, .topbar { padding-left: 16px; padding-right: 16px; }
-  .hero-bg-img { opacity: 0.22; width: 100%; }
+  .hero-bg-img { opacity: 0.18; width: 100%; }
+  .profile-popover, .notif-popover { right: 12px; max-width: calc(100vw - 24px); }
+}
+
+@media (max-width: 540px) {
+  .form-actions { grid-template-columns: 1fr; }
+  .eta-card { width: 100%; }
+  .profile-text { display: none; }
+  .card-head { align-items: flex-start; }
 }
 
 
@@ -1377,10 +1398,11 @@ th {
   position: fixed;
   inset: 0;
   z-index: 200;
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   background: var(--bg-page);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 body.auth-locked {
@@ -2035,18 +2057,45 @@ button.profile:hover {
     grid-template-columns: 1fr;
   }
   .auth-showcase {
-    padding: 22px 20px;
+    padding: 18px 18px 16px;
+    gap: 10px;
   }
   .auth-features,
   .auth-truck-card {
     display: none;
   }
+  .auth-headline {
+    font-size: 1.32rem;
+  }
   .auth-panel {
     min-height: auto;
-    padding: 20px 16px 28px;
+    padding: 16px 14px 28px;
+  }
+  .auth-card {
+    padding: 20px 18px 18px;
   }
   .auth-grid-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .auth-lead,
+  .auth-badge-pill {
+    display: none;
+  }
+  .auth-showcase {
+    padding: 14px 16px;
+  }
+  .auth-headline {
+    font-size: 1.15rem;
+  }
+  .auth-panel-top {
+    font-size: 0.75rem;
+  }
+  .auth-tab {
+    font-size: 0.82rem;
+    padding: 9px 8px;
   }
 }
 
