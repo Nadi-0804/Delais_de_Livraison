@@ -94,6 +94,9 @@
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
   }
 
+  // Empreinte SHA-256 salée des comptes de démonstration préconfigurés (aucun mot de passe en clair dans le dépôt)
+  const DEFAULT_ACCOUNT_HASH = "1c2881265acede184c41af5d0eb175f9900d011d97dc9e683e40359e9678bf54";
+
   async function ensureDefaultAccounts() {
     const users = loadUsers();
     const defaults = [
@@ -101,25 +104,25 @@
         name: "Nadia Rachelle Gouroubera",
         email: "nadia@shopexpress.ca",
         role: "Équipe IA / Analyste",
-        rawPassword: "ShopExpress2026",
+        passwordHash: DEFAULT_ACCOUNT_HASH,
       },
       {
         name: "Sokhna Aminata Mbacké",
         email: "aminata@shopexpress.ca",
         role: "Équipe IA / Analyste",
-        rawPassword: "ShopExpress2026",
+        passwordHash: DEFAULT_ACCOUNT_HASH,
       },
       {
         name: "Marc Tremblay",
         email: "logistique@shopexpress.ca",
         role: "Équipe Logistique / Entrepôt",
-        rawPassword: "ShopExpress2026",
+        passwordHash: DEFAULT_ACCOUNT_HASH,
       },
       {
         name: "Sophie Gagnon",
         email: "serviceclient@shopexpress.ca",
         role: "Service à la clientèle",
-        rawPassword: "ShopExpress2026",
+        passwordHash: DEFAULT_ACCOUNT_HASH,
       },
     ];
 
@@ -132,7 +135,7 @@
           email: acc.email,
           role: acc.role,
           roleKey: resolveRoleKey(acc.role),
-          passwordHash: await hashPassword(acc.rawPassword),
+          passwordHash: acc.passwordHash,
           createdAt: new Date().toISOString(),
         });
         changed = true;

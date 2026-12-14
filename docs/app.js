@@ -375,18 +375,18 @@ async function initEmbeddedModel() {
     $("status-dot").className = "dot online";
     $("status-text").textContent = `Modèle embarqué • v${MODEL_WEIGHTS.model_version}`;
     $("dash-source").textContent = "EMBARQUÉ";
-    $("notif-status").textContent = `Mode embarqué GitHub Pages actif. Poids exacts de la ${MODEL_WEIGHTS.model_name} (v${MODEL_WEIGHTS.model_version}) chargés dans le navigateur.`;
+    $("notif-status").textContent = `Mode embarqué web actif. Poids exacts de la ${MODEL_WEIGHTS.model_name} (v${MODEL_WEIGHTS.model_version}) chargés dans le navigateur.`;
 
     const m = MODEL_WEIGHTS.test_metrics || {};
-    const recallTxt = m.recall_retard ? `${(m.recall_retard * 100).toFixed(2).replace(".", ",")} %` : "84,25 %";
+    const recallTxt = m.recall_retard ? `${(m.recall_retard * 100).toFixed(2).replace(".", ",")} %` : "84,04 %";
     $("kpi-recall").textContent = recallTxt;
     $("dash-recall").textContent = recallTxt;
-    $("kpi-f1").textContent = m.f1_retard ? `${(m.f1_retard * 100).toFixed(2).replace(".", ",")} %` : "71,90 %";
-    $("kpi-auc").textContent = m.roc_auc ? `${(m.roc_auc * 100).toFixed(2).replace(".", ",")} %` : "71,24 %";
+    $("kpi-f1").textContent = m.f1_retard ? `${(m.f1_retard * 100).toFixed(2).replace(".", ",")} %` : "72,45 %";
+    $("kpi-auc").textContent = m.roc_auc ? `${(m.roc_auc * 100).toFixed(2).replace(".", ",")} %` : "71,98 %";
     $("kpi-threshold").textContent = `${(MODEL_WEIGHTS.decision_threshold * 100).toFixed(2).replace(".", ",")} %`;
 
     $("meta-algo").textContent = MODEL_WEIGHTS.model_name;
-    $("meta-source").textContent = "EMBARQUÉ (poids exacts MLflow -> GitHub Pages)";
+    $("meta-source").textContent = "EMBARQUÉ (poids exacts MLflow -> Web Netlify)";
     $("meta-dataset").textContent = `${MODEL_WEIGHTS.dataset_version} (${MODEL_WEIGHTS.features.length} variables en français)`;
     $("meta-policy").textContent = MODEL_WEIGHTS.threshold_policy;
     $("meta-features").textContent = MODEL_WEIGHTS.features.join(", ");

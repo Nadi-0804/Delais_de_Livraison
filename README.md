@@ -1,10 +1,10 @@
-# ShopExpress — Prédiction du risque de retard de livraison (Déploiement UA 3)
+# ShopExpress Radar — Prédiction du risque de retard de livraison (Déploiement UA 3)
 
 **Équipe 04 :** Nadia Rachelle Gouroubera & Sokhna Aminata Mbacké  
 **Cours :** `031111 IFM` — Projet IA : Méthodologie et déploiement (Collège la Cité)  
-**Application en ligne (GitHub Pages) :** https://nadi-0804.github.io/Delais_de_Livraison/
+**Application en ligne (Netlify) :** https://shopexpress-radar.netlify.app/
 
-Ce dépôt contient la solution complète **ShopExpress** (entièrement traduite en français, **modèle final `v2.0.0` à 7 variables sans fuite de données ni biais de genre**) : modélisation (Jalons 1 & 2), sérialisation structurée avec **MLflow**, **API REST FastAPI**, **interface web visuelle ShopExpress** (+ Guide d'utilisation), **12 tests automatisés**, **conteneurisation Docker** validée et **application en ligne sur GitHub Pages**.
+Ce dépôt contient la solution complète **ShopExpress Radar** (entièrement traduite en français, **modèle final `v2.0.0` à 7 variables sans fuite de données ni biais de genre**) : modélisation (Jalons 1 & 2), sérialisation structurée avec **MLflow**, **API REST FastAPI**, **interface web ShopExpress Radar** (portail Connexion/Inscription avec 3 rôles métiers, Tableau de bord opérationnel, Analyse SHAP et Guide d'utilisation), **12 tests automatisés**, **conteneurisation Docker** validée et **déploiement web en ligne sur Netlify**.
 
 ---
 
@@ -41,8 +41,8 @@ Retirer ces 3 variables améliore le F1-score (`+0,55 pt`), le ROC-AUC (`+0,74 p
 
 ## 3. Lancement rapide
 
-### Option A — En ligne (sans installation)
-Ouvrir directement : **https://nadi-0804.github.io/Delais_de_Livraison/**
+### Option A — En ligne (sans installation, web & mobile)
+Ouvrir directement : **https://shopexpress-radar.netlify.app/**
 
 ### Option B — Avec Docker (API FastAPI + MLflow + Interface web)
 ```bash

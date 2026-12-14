@@ -58,7 +58,13 @@
 - **Travail réalisé :**
   1. **Arbitrage scientifique sur la fuite de données et l'équité (retour Jalon 2) :** comparaison contrôlée sur les mêmes partitions stratifiées entre 10 variables (F1 `71,90 %`, ROC-AUC `71,24 %`, 493 FP), 8 variables sans `appels_service_client`/`note_client` (F1 `72,34 %`, ROC-AUC `71,99 %`, 472 FP) et **7 variables sans appels, note ni `genre`** (seuil `0,4406`, Rappel **`84,04 %`**, Précision **`63,66 %`**, F1 **`72,45 %`**, ROC-AUC **`71,98 %`**, **472 FP / 157 FN**).
   2. **Mise à jour cohérente de toute la chaîne (`v2.0.0`) :** notebook `Original_Jalon2_ShopExpress.ipynb` ré-exécuté, modèle MLflow re-sérialisé (`écart 0.00`), API FastAPI et 12 tests validés, interface web ShopExpress + Guide d'utilisation mis à jour sur 7 variables, conteneur Docker `shopexpress-api:v1` reconstruit et validé.
-  3. **Publication en ligne sur GitHub Pages :** export statique (`docs/`) avec poids exacts de la régression logistique (parité `2,22e-16` vérifiée sur 200 commandes), publié à `https://nadi-0804.github.io/Delais_de_Livraison/`.
+  3. **Publication en ligne initiale :** export statique (`docs/`) avec poids exacts de la régression logistique (parité `2,22e-16` vérifiée sur 200 commandes).
+
+### Entrée 4 — 13–14 décembre 2026 : ShopExpress Radar, contrôle d'accès par rôle et déploiement Netlify
+- **Travail réalisé :**
+  1. **Portail d'authentification et 3 rôles métiers (`auth.js`) :** ajout d'un écran Connexion / Inscription sécurisé par hachage **SHA-256 salé** (aucun mot de passe en clair stocké dans le dépôt ni dans le navigateur) et filtrage dynamique des modules selon le rôle (`Service à la clientèle`, `Équipe Logistique / Entrepôt`, `Équipe IA / Analyste`).
+  2. **Tableau de bord opérationnel & ergonomie mobile :** refonte du Tableau de bord avec statistiques réelles par entrepôt et mode d'expédition, graphique en direct de la session, suppression de la redondance SHAP dans l'onglet Prédiction et optimisation complète pour smartphone.
+  3. **Déploiement public sur Netlify :** mise en ligne à l'adresse professionnelle **`https://shopexpress-radar.netlify.app/`** (HTTPS actif, accès direct via code QR).
 
 ---
 
@@ -70,4 +76,4 @@
 | Endpoints de supervision opérationnels | `GET /health` = 200, `GET /ready` = True | ✅ Validé |
 | Prédiction valide et gestion des erreurs | `POST /predict` = 200, entrées invalides = 422 clair | ✅ Validé (12/12 tests) |
 | Latence locale et Docker | Temps de réponse `< 1 s` | ✅ Validé (~9 ms) |
-| Conteneurisation Docker locale + interface web + GitHub Pages | Image `shopexpress-api:v1` + URL publique `github.io` actives | ✅ Validé |
+| Conteneurisation Docker locale + interface web + Netlify | Image `shopexpress-api:v1` + `https://shopexpress-radar.netlify.app/` actives | ✅ Validé |
